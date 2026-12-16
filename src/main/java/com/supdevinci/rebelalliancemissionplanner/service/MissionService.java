@@ -12,9 +12,10 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Scanner;
 import java.util.List;
+import java.util.UUID;
 
 
-// Mission(int id, String nom, Planete planetecible, Vaisseau vaisseau, List<Personnage> equipage)
+// Mission(UUID id, String nom, Planete planetecible, Vaisseau vaisseau, List<Personnage> equipage)
 @Service
 public class MissionService {
     //Appel des Repositories
@@ -24,7 +25,7 @@ public class MissionService {
     static MissionnRepositoryInMemory missionRepo = new MissionnRepositoryInMemory();
 
     // Service pour créer des missions
-    public static void CreerMission(int id) {
+    public static Mission CreerMission() {
         Scanner scanner = new Scanner(System.in);
 
         // Nom de la mission
@@ -65,12 +66,12 @@ public class MissionService {
 
         System.out.println("L'équipage est " + equipage);
 
-        missionRepo.addMission(new Mission(id, nom, planetecible, vaisseau, equipage));
+        return missionRepo.addMission(new Mission(null, nom, planetecible, vaisseau, equipage));
     }
 
     // Trouver une mission par id
-    public static Mission missionFindById(int id) {
-        return missionRepo.findById(id).orElseThrow(() -> new IllegalArgumentException("Personnage introuvable : " + id));
+    public static Mission missionFindById(UUID id) {
+        return missionRepo.findById(id).orElseThrow(() -> new IllegalArgumentException("Mission introuvable : " + id));
     }
 }
 

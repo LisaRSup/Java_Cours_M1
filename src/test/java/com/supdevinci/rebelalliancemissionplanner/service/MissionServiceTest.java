@@ -1,11 +1,13 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.util.UUID;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,9 +44,9 @@ class MissionServiceTest {
     void creerMission_valide_ajouteLaMission() {
         saisieMissionValide("Raid sur Tatooine");
 
-        MissionService.CreerMission(1);
+        UUID id = MissionService.CreerMission().id();
 
-        Mission mission = MissionService.missionFindById(1);
+        Mission mission = MissionService.missionFindById(id);
         assertEquals("Raid sur Tatooine", mission.nom());
         assertEquals("Tatooine", mission.planetecible().nom());
         assertEquals("X-wing", mission.vaisseau().nom());
@@ -56,15 +58,28 @@ class MissionServiceTest {
     @Test
     void missionFindById_existante_retourneLaMission() {
         saisieMissionValide("Reconnaissance");
-        MissionService.CreerMission(42);
+        UUID id = MissionService.CreerMission().id();
 
-        assertEquals(42, MissionService.missionFindById(42).id());
+        assertEquals(id, MissionService.missionFindById(id).id());
+    }
+
+    // Deux missions créées à la suite reçoivent des ids différents
+    @Test
+    void creerMission_idsUniques() {
+        saisieMissionValide("Première");
+        UUID premier = MissionService.CreerMission().id();
+
+        // Autre vaisseau (Millennium Falcon, équipage de 7)
+        saisie("Seconde", "2", "10", "1", "5", "9", "13", "14", "18", "25");
+        UUID second = MissionService.CreerMission().id();
+
+        assertNotEquals(premier, second);
     }
 
     // Chercher une mission par un id inconnu lève une IllegalArgumentException
     @Test
     void missionFindById_inexistante_leveUneException() {
-        assertThrows(IllegalArgumentException.class, () -> MissionService.missionFindById(999));
+        assertThrows(IllegalArgumentException.class, () -> MissionService.missionFindById(UUID.randomUUID()));
     }
 
     // Une mission avec un nom vide est refusée et n'est pas enregistrée
@@ -72,7 +87,7 @@ class MissionServiceTest {
     void creerMission_nomVide_estRefusee() {
         saisie("", "1", "12", "1");
 
-        assertThrows(IllegalArgumentException.class, () -> MissionService.CreerMission(1));
+        assertThrows(IllegalArgumentException.class, () -> MissionService.CreerMission());
         assertTrue(MissionService.missionRepo.findAll().isEmpty());
     }
 
@@ -82,7 +97,7 @@ class MissionServiceTest {
         saisie("Mission", "99", "12", "1");
 
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> MissionService.CreerMission(1));
+                () -> MissionService.CreerMission());
         assertTrue(e.getMessage().contains("planète"));
         assertTrue(MissionService.missionRepo.findAll().isEmpty());
     }
@@ -93,7 +108,7 @@ class MissionServiceTest {
         saisie("Mission", "1", "999", "1");
 
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> MissionService.CreerMission(1));
+                () -> MissionService.CreerMission());
         assertTrue(e.getMessage().contains("vaisseau"));
     }
 
@@ -101,13 +116,13 @@ class MissionServiceTest {
     @Test
     void creerMission_vaisseauDejaUtilise_estRefusee() {
         saisieMissionValide("Première mission");
-        MissionService.CreerMission(1);
+        MissionService.CreerMission();
 
         // Même vaisseau (X-wing) pour une seconde mission
         saisie("Seconde mission", "2", "12", "5");
 
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> MissionService.CreerMission(2));
+                () -> MissionService.CreerMission());
         assertTrue(e.getMessage().contains("déjà utilisé"));
         assertEquals(1, MissionService.missionRepo.findAll().size());
     }

@@ -2,6 +2,7 @@ package com.supdevinci.rebelalliancemissionplanner.repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
@@ -12,9 +13,9 @@ public interface MissionRepository {
 
     List<Mission> findAll();
 
-    Optional<Mission> findById(int id);
+    Optional<Mission> findById(UUID id);
 
-    void addMission(Mission mission);
+    Mission addMission(Mission mission);
 
     boolean vaisseauDejaUtilise(Vaisseau vaisseau);
 }
