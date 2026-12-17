@@ -1,5 +1,7 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
+import com.supdevinci.rebelalliancemissionplanner.dto.CreerMissionDTO;
+import com.supdevinci.rebelalliancemissionplanner.dto.MissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
@@ -7,7 +9,6 @@ import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.repository.*;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
-import java.util.Scanner;
 import java.util.List;
 import java.util.UUID;
 
@@ -30,57 +31,45 @@ public class MissionService {
     }
 
     // Service pour créer des missions
-    public Mission creerMission() {
-        Scanner scanner = new Scanner(System.in);
+    public MissionDTO creerMission(CreerMissionDTO creerMissionDTO) {
+        int idPlanete = creerMissionDTO.planeteId();
+        Planete planetecible = planeterepo.findById(idPlanete)
+                .orElseThrow(() -> new IllegalArgumentException("Mission refusée, la planète est introuvable : " + idPlanete));
 
-        // Nom de la mission
-        System.out.println("Donne moi un nom de mission");
-        String nom = scanner.nextLine();
-
-        // La planète a choisir
-        System.out.println("Entrer l'id de la planète de 1 à 4 : ");
-        int id_planete = scanner.nextInt();
-        Planete planetecible = planeterepo.findById(id_planete)
-                .orElseThrow(() -> new IllegalArgumentException("Mission refusée, la planète est introuvable : " + id_planete));
-        //System.out.println(planetecible);
-
-        // Le vaisseau à choisir
-        System.out.println("Entrer l'id du vaisseau  : ");
-        int id_vaisseau = scanner.nextInt();
-        Vaisseau vaisseau = vaisseaurepo.findById(id_vaisseau)
-                .orElseThrow(() -> new IllegalArgumentException("Mission refusée, le vaisseau est introuvable : " + id_vaisseau));
-        //System.out.println(vaisseau);
+        int idVaisseau = creerMissionDTO.vaisseauId();
+        Vaisseau vaisseau = vaisseaurepo.findById(idVaisseau)
+                .orElseThrow(() -> new IllegalArgumentException("Mission refusée, le vaisseau est introuvable : " + idVaisseau));
 
         //rechercher si le vaisseau est déja utilisé
-        if(missionRepo.vaisseauDejaUtilise(vaisseau)) throw new IllegalArgumentException("Mission refusée, le vaisseau est déjà utilisé pour une autre mission.");
-
-        int tailleEquipe = vaisseau.capacitePassagers() + 1;
-        List<Personnage> equipage = new ArrayList<>();
-
-        // L'équipage à définir
-        for(int i = 1; i <= tailleEquipe; i++) {
-
-            // Définir un personnage
-            System.out.println("Entrer l'id du personnage  : ");
-            int id_personnage = scanner.nextInt();
-            Personnage personnage = personnagerepo.findById(id_personnage)
-                    .orElseThrow(() -> new IllegalArgumentException("Personnage introuvable : " + id_personnage));
-            //System.out.println(personnage);
-            equipage.add(personnage);
+        if (missionRepo.vaisseauDejaUtilise(vaisseau)) {
+            throw new IllegalArgumentException("Mission refusée, le vaisseau est déjà utilisé pour une autre mission.");
         }
 
-        Mission mission = new Mission(UUID.randomUUID(), nom, planetecible, vaisseau, equipage);
-        System.out.println(mission);
-        return missionRepo.addMission(mission);
+        // Pilote + passagers
+        int tailleEquipe = vaisseau.capacitePassagers() + 1;
+        List<Integer> equipageIds = creerMissionDTO.equipageIds();
+        if (equipageIds == null || equipageIds.size() != tailleEquipe) {
+            throw new IllegalArgumentException("Mission refusée, l'équipage doit contenir " + tailleEquipe + " personnage(s).");
+        }
+
+        List<Personnage> equipage = new ArrayList<>();
+        for (Integer idPersonnage : equipageIds) {
+            equipage.add(personnagerepo.findById(idPersonnage)
+                    .orElseThrow(() -> new IllegalArgumentException("Personnage introuvable : " + idPersonnage)));
+        }
+
+        Mission mission = new Mission(UUID.randomUUID(), creerMissionDTO.nom(), planetecible, vaisseau, equipage);
+        return MissionDTO.fromModel(missionRepo.addMission(mission));
     }
 
-    public List<Mission> findAll() {
-        return missionRepo.findAll();
+    public List<MissionDTO> findAll() {
+        return missionRepo.findAll().stream().map(MissionDTO::fromModel).toList();
     }
 
     // Trouver une mission par id
-    public Mission findById(UUID id) {
-        return missionRepo.findById(id).orElseThrow(() -> new IllegalArgumentException("Mission introuvable : " + id));
+    public MissionDTO findById(UUID id) {
+        return missionRepo.findById(id)
+                .map(MissionDTO::fromModel)
+                .orElseThrow(() -> new IllegalArgumentException("Mission introuvable : " + id));
     }
 }
-
