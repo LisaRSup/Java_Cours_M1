@@ -1,6 +1,8 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
 import com.supdevinci.rebelalliancemissionplanner.dto.CreerMissionDTO;
+import com.supdevinci.rebelalliancemissionplanner.exception.LimiteMissionsEnCoursException;
+import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionRefuseeException;
 import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaUtiliseException;
@@ -18,6 +20,9 @@ import static com.supdevinci.rebelalliancemissionplanner.model.StatutEnum.*;
 // Mission(UUID id, String nom, Planete planeteCible, Vaisseau vaisseau, List<Personnage> equipage)
 @Service
 public class MissionService {
+    // L'Alliance a des ressources limitées
+    private static final int MAX_MISSIONS_EN_COURS = 4;
+
     //Appel des Repositories
     private final PlaneteRepository planeteRepository;
     private final VaisseauRepository vaisseauRepository;
@@ -34,13 +39,17 @@ public class MissionService {
 
     // Service pour créer des missions
     public MissionDTO creerMission(CreerMissionDTO creerMissionDTO) {
+        if (creerMissionDTO.nom() == null || creerMissionDTO.nom().isBlank()) {
+            throw new MissionRefuseeException("Le nom de la mission est obligatoire");
+        }
+
         int idPlanete = creerMissionDTO.planeteId();
         Planete planeteCible = planeteRepository.findById(idPlanete)
-                .orElseThrow(() -> new MissionRefuseeException("Mission refusée, la planète est introuvable : " + idPlanete));
+                .orElseThrow(() -> new RessourceIntrouvableException("Mission refusée, la planète est introuvable : " + idPlanete));
 
         int idVaisseau = creerMissionDTO.vaisseauId();
         Vaisseau vaisseau = vaisseauRepository.findById(idVaisseau)
-                .orElseThrow(() -> new MissionRefuseeException("Mission refusée, le vaisseau est introuvable : " + idVaisseau));
+                .orElseThrow(() -> new RessourceIntrouvableException("Mission refusée, le vaisseau est introuvable : " + idVaisseau));
 
         //rechercher si le vaisseau est déja utilisé
         if (missionRepository.vaisseauDejaUtilise(vaisseau)) {
@@ -57,7 +66,7 @@ public class MissionService {
         List<Personnage> equipage = new ArrayList<>();
         for (Integer idPersonnage : equipageIds) {
             equipage.add(personnageRepository.findById(idPersonnage)
-                    .orElseThrow(() -> new MissionRefuseeException("Personnage introuvable : " + idPersonnage)));
+                    .orElseThrow(() -> new RessourceIntrouvableException("Personnage introuvable : " + idPersonnage)));
         }
 
         // R4 : l'équipage doit compter au moins un pilote du vaisseau
@@ -83,13 +92,30 @@ public class MissionService {
     }
 
     // Logique métier pour mettre à jour la statut
-    public MissionDTO UpdateStatut(Mission mission) {
-        switch (mission.getStatutEnum()) {
-            case EN_COURS -> mission.setStatutEnum(TERMINEE);
-            case PLANIFIEE -> mission.setStatutEnum(EN_COURS);
-            case TERMINEE -> System.out.println("La mission est déjà terminée");
+    public MissionDTO updateStatut(Mission mission) {
+        // Le statut actuel est celui enregistré, pas celui envoyé par le client
+        Mission existante = missionRepository.findById(mission.getId())
+                .orElseThrow(() -> new RessourceIntrouvableException("Mission introuvable : " + mission.getId()));
+
+        switch (existante.getStatutEnum()) {
+            case EN_COURS -> existante.setStatutEnum(TERMINEE);
+            case PLANIFIEE -> {
+                verifierLimiteMissionsEnCours();
+                existante.setStatutEnum(EN_COURS);
+            }
+            // R5
+            case TERMINEE -> throw new MissionDejaTermineeException("La mission est déjà terminée.");
         }
 
-        return MissionDTO.fromModel(mission);
+        return MissionDTO.fromModel(missionRepository.updateMission(existante));
+    }
+
+    private void verifierLimiteMissionsEnCours() {
+        long missionsEnCours = missionRepository.findAll().stream()
+                .filter(m -> m.getStatutEnum() == EN_COURS)
+                .count();
+        if (missionsEnCours >= MAX_MISSIONS_EN_COURS) {
+            throw new LimiteMissionsEnCoursException("Mission refusée, " + MAX_MISSIONS_EN_COURS + " missions sont déjà en cours.");
+        }
     }
 }

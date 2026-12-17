@@ -16,6 +16,9 @@ import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvable
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionRefuseeException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaUtiliseException;
 import com.supdevinci.rebelalliancemissionplanner.dto.MissionDTO;
+import com.supdevinci.rebelalliancemissionplanner.exception.LimiteMissionsEnCoursException;
+import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
+import com.supdevinci.rebelalliancemissionplanner.model.*;
 import com.supdevinci.rebelalliancemissionplanner.repository.*;
 
 class MissionServiceTest {
@@ -87,7 +90,7 @@ class MissionServiceTest {
     @Test
     void planeteInconnue() {
 
-        MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
+        RessourceIntrouvableException e = assertThrows(RessourceIntrouvableException.class,
                 () -> service.creerMission(new CreerMissionDTO("Mission", 99, 12, List.of(1))));
         assertTrue(e.getMessage().contains("planète"));
         assertTrue(missionRepo.findAll().isEmpty());
@@ -97,7 +100,7 @@ class MissionServiceTest {
     @Test
     void vaisseauInconnu() {
 
-        MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
+        RessourceIntrouvableException e = assertThrows(RessourceIntrouvableException.class,
                 () -> service.creerMission(new CreerMissionDTO("Mission", 1, 999, List.of(1))));
         assertTrue(e.getMessage().contains("vaisseau"));
     }
@@ -152,7 +155,7 @@ class MissionServiceTest {
     // Une mission avec un personnage inconnu est refusée et n'est pas enregistrée
     @Test
     void personnageInconnu() {
-        MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
+        RessourceIntrouvableException e = assertThrows(RessourceIntrouvableException.class,
                 () -> service.creerMission(new CreerMissionDTO("Mission", 1, 10, List.of(1, 5, 9, 13, 14, 18, 999))));
         assertTrue(e.getMessage().contains("Personnage introuvable : 999"));
         assertTrue(missionRepo.findAll().isEmpty());
@@ -183,6 +186,51 @@ class MissionServiceTest {
                 () -> service.creerMission(new CreerMissionDTO("Mission", 1, 12, List.of(13))));
         assertTrue(e.getMessage().contains("pilote"));
         assertTrue(missionRepo.findAll().isEmpty());
+    }
+
+    private Mission ajouterMission(StatutEnum statut) {
+        return missionRepo.addMission(new Mission(UUID.randomUUID(), "Mission", new Planete(1, "Tatooine"),
+                new Vaisseau(12, "X-wing", 0, null), List.of(new Personnage(1, "Luke Skywalker")), statut));
+    }
+
+    // Avec 3 missions en cours, une 4e peut démarrer
+    @Test
+    void quatriemeMissionEnCours() {
+        for (int i = 0; i < 3; i++) ajouterMission(StatutEnum.EN_COURS);
+
+        assertEquals(StatutEnum.EN_COURS, service.updateStatut(ajouterMission(StatutEnum.PLANIFIEE)).statutEnum());
+    }
+
+    // Avec 4 missions en cours, une 5e est refusée et reste planifiée
+    @Test
+    void cinquiemeMissionEnCoursRefusee() {
+        for (int i = 0; i < 4; i++) ajouterMission(StatutEnum.EN_COURS);
+        Mission mission = ajouterMission(StatutEnum.PLANIFIEE);
+
+        assertThrows(LimiteMissionsEnCoursException.class, () -> service.updateStatut(mission));
+        assertEquals(StatutEnum.PLANIFIEE, service.findById(mission.getId()).statutEnum());
+    }
+
+    // Terminer une mission libère une place
+    @Test
+    void missionTermineeLibereUnePlace() {
+        Mission enCours = ajouterMission(StatutEnum.EN_COURS);
+        for (int i = 0; i < 3; i++) ajouterMission(StatutEnum.EN_COURS);
+
+        service.updateStatut(enCours);
+
+        assertEquals(StatutEnum.EN_COURS, service.updateStatut(ajouterMission(StatutEnum.PLANIFIEE)).statutEnum());
+    }
+
+    // R5 : une mission terminée ne peut plus changer de statut, même si le client l'envoie comme planifiée
+    @Test
+    void missionDejaTerminee() {
+        Mission terminee = ajouterMission(StatutEnum.TERMINEE);
+        Mission envoyee = new Mission(terminee.getId(), terminee.getNom(), terminee.getPlaneteCible(),
+                terminee.getVaisseau(), terminee.getEquipage(), StatutEnum.PLANIFIEE);
+
+        assertThrows(MissionDejaTermineeException.class, () -> service.updateStatut(envoyee));
+        assertEquals(StatutEnum.TERMINEE, service.findById(terminee.getId()).statutEnum());
     }
 
     // Sans aucune mission créée, la liste est vide

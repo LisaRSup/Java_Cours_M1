@@ -7,4 +7,8 @@ public record PlaneteDTO(int id, String nom) {
     public static PlaneteDTO fromModel(Planete planete) {
         return new PlaneteDTO(planete.id(), planete.nom());
     }
+
+    public Planete toModel() {
+        return new Planete(id, nom);
+    }
 }

@@ -17,5 +17,7 @@ public interface MissionRepository {
 
     Mission addMission(Mission mission);
 
+    Mission updateMission(Mission mission);
+
     boolean vaisseauDejaUtilise(Vaisseau vaisseau);
 }

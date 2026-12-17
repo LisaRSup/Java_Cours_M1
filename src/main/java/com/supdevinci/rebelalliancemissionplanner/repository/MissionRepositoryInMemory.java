@@ -1,5 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.repository;
 
+import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 
@@ -25,19 +26,30 @@ public class MissionRepositoryInMemory implements MissionRepository {
     }
 
     @Override
+    public Mission updateMission(Mission mission) {
+        for (int i = 0; i < missions.size(); i++) {
+            if (missions.get(i).getId().equals(mission.getId())) {
+                missions.set(i, mission);
+                return mission;
+            }
+        }
+        throw new RessourceIntrouvableException("Mission introuvable : " + mission.getId());
+    }
+
+    @Override
     public List<Mission> findAll() {
         return missions;
     }
 
     @Override
     public Optional<Mission> findById(UUID id) {
-        return missions.stream().filter(m -> m.id().equals(id)).findFirst();
+        return missions.stream().filter(m -> m.getId().equals(id)).findFirst();
     }
 
     @Override
     public boolean vaisseauDejaUtilise(Vaisseau vaisseau) {
         return missions.stream().anyMatch(m ->
-                m.vaisseau().id() == vaisseau.id()
+                m.getVaisseau().id() == vaisseau.id()
         );
     }
 }

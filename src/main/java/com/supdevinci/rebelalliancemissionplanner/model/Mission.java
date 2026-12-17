@@ -36,6 +36,46 @@ public class Mission {
         return sb.toString();
     }
 
+    public UUID getId(){
+        return id;
+    }
+
+    public void setId(UUID id){
+        this.id = id;
+    }
+
+    public String getNom(){
+        return nom;
+    }
+
+    public void setNom(){
+        this.nom = nom;
+    }
+
+    public Planete getPlaneteCible(){
+        return this.planeteCible;
+    }
+
+    public void setPlaneteCible(Planete planeteCible) {
+        this.planeteCible = planeteCible;
+    }
+
+    public Vaisseau getVaisseau(){
+        return vaisseau;
+    }
+
+    public void setVaisseau(Vaisseau vaisseau) {
+        this.vaisseau = vaisseau;
+    }
+
+    public List<Personnage> getEquipage() {
+        return equipage;
+    }
+
+    public void setEquipage(List<Personnage> equipage){
+        this.equipage = equipage;
+    }
+
     public StatutEnum getStatutEnum() {
         return statutEnum;
     }
