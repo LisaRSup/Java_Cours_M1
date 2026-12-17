@@ -10,6 +10,7 @@ public record Mission(UUID id, String nom, Planete planetecible, Vaisseau vaisse
         if (nom == null || nom.isBlank()) {
             throw new IllegalArgumentException("Le nom de la mission est obligatoire");
         }
+        equipage = List.copyOf(equipage);
     }
 
     @Override

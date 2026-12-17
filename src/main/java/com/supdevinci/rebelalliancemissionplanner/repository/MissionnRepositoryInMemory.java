@@ -20,10 +20,8 @@ public class MissionnRepositoryInMemory implements MissionRepository {
 
     @Override
     public Mission addMission(Mission mission){
-        Mission nouvelle = new Mission(UUID.randomUUID(), mission.nom(),
-                mission.planetecible(), mission.vaisseau(), mission.equipage());
-        missions.add(nouvelle);
-        return nouvelle;
+        missions.add(mission);
+        return mission;
     }
 
     @Override

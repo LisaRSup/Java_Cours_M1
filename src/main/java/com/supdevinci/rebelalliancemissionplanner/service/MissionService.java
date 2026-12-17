@@ -4,10 +4,7 @@ import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
-import com.supdevinci.rebelalliancemissionplanner.repository.MissionnRepositoryInMemory;
-import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepositoryInMemory;
-import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepositoryInMemory;
-import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepositoryInMemory;
+import com.supdevinci.rebelalliancemissionplanner.repository.*;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -19,10 +16,10 @@ import java.util.UUID;
 @Service
 public class MissionService {
     //Appel des Repositories
-    static PlaneteRepositoryInMemory planeterepo = new PlaneteRepositoryInMemory();
-    static VaisseauRepositoryInMemory vaisseaurepo = new VaisseauRepositoryInMemory();
-    static PersonnageRepositoryInMemory personnagerepo = new PersonnageRepositoryInMemory();
-    static MissionnRepositoryInMemory missionRepo = new MissionnRepositoryInMemory();
+    static PlaneteRepository planeterepo = new PlaneteRepositoryInMemory();
+    static VaisseauRepository vaisseaurepo = new VaisseauRepositoryInMemory();
+    static PersonnageRepository personnagerepo = new PersonnageRepositoryInMemory();
+    static MissionRepository missionRepo = new MissionnRepositoryInMemory();
 
     // Service pour créer des missions
     public static Mission CreerMission() {
@@ -64,11 +61,9 @@ public class MissionService {
             equipage.add(personnage);
         }
 
-        Mission mission = new Mission(null, nom, planetecible, vaisseau, equipage);
-        mission = missionRepo.addMission(mission);
+        Mission mission = new Mission(UUID.randomUUID(), nom, planetecible, vaisseau, equipage);
         System.out.println(mission);
-
-        return mission;
+        return missionRepo.addMission(mission);
     }
 
     // Trouver une mission par id
