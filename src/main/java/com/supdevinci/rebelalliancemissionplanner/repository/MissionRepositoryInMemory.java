@@ -10,7 +10,7 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Repository;
 
-// Mission(UUID id, String nom, Planete planetecible, Vaisseau vaisseau, List<Personnage> equipage)
+// Mission(UUID id, String nom, Planete planeteCible, Vaisseau vaisseau, List<Personnage> equipage)
 // Les planètes, vaisseaux et personnages sont ceux des repositories SWAPI.
 @Repository
 public class MissionRepositoryInMemory implements MissionRepository {

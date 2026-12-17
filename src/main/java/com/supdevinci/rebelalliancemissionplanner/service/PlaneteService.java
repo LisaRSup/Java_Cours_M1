@@ -8,18 +8,18 @@ import java.util.List;
 
 @Service
 public class PlaneteService {
-    private final PlaneteRepository planeterepo;
+    private final PlaneteRepository planeteRepository;
 
-    public PlaneteService(PlaneteRepository planeterepo) {
-        this.planeterepo = planeterepo;
+    public PlaneteService(PlaneteRepository planeteRepository) {
+        this.planeteRepository = planeteRepository;
     }
 
     public List<Planete> findAll() {
-        return planeterepo.findAll();
+        return planeteRepository.findAll();
     }
 
     public Planete findById(int id) {
-        return planeterepo.findById(id).orElseThrow();
+        return planeteRepository.findById(id).orElseThrow();
     }
 
 }

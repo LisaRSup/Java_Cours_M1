@@ -13,35 +13,35 @@ import java.util.List;
 import java.util.UUID;
 
 
-// Mission(UUID id, String nom, Planete planetecible, Vaisseau vaisseau, List<Personnage> equipage)
+// Mission(UUID id, String nom, Planete planeteCible, Vaisseau vaisseau, List<Personnage> equipage)
 @Service
 public class MissionService {
     //Appel des Repositories
-    private final PlaneteRepository planeterepo;
-    private final VaisseauRepository vaisseaurepo;
-    private final PersonnageRepository personnagerepo;
-    private final MissionRepository missionRepo;
+    private final PlaneteRepository planeteRepository;
+    private final VaisseauRepository vaisseauRepository;
+    private final PersonnageRepository personnageRepository;
+    private final MissionRepository missionRepository;
 
-    public MissionService(PlaneteRepository planeterepo, VaisseauRepository vaisseaurepo,
-                          PersonnageRepository personnagerepo, MissionRepository missionRepo) {
-        this.planeterepo = planeterepo;
-        this.vaisseaurepo = vaisseaurepo;
-        this.personnagerepo = personnagerepo;
-        this.missionRepo = missionRepo;
+    public MissionService(PlaneteRepository planeteRepository, VaisseauRepository vaisseauRepository,
+                          PersonnageRepository personnageRepository, MissionRepository missionRepo) {
+        this.planeteRepository = planeteRepository;
+        this.vaisseauRepository = vaisseauRepository;
+        this.personnageRepository = personnageRepository;
+        this.missionRepository = missionRepo;
     }
 
     // Service pour créer des missions
     public MissionDTO creerMission(CreerMissionDTO creerMissionDTO) {
         int idPlanete = creerMissionDTO.planeteId();
-        Planete planetecible = planeterepo.findById(idPlanete)
+        Planete planeteCible = planeteRepository.findById(idPlanete)
                 .orElseThrow(() -> new IllegalArgumentException("Mission refusée, la planète est introuvable : " + idPlanete));
 
         int idVaisseau = creerMissionDTO.vaisseauId();
-        Vaisseau vaisseau = vaisseaurepo.findById(idVaisseau)
+        Vaisseau vaisseau = vaisseauRepository.findById(idVaisseau)
                 .orElseThrow(() -> new IllegalArgumentException("Mission refusée, le vaisseau est introuvable : " + idVaisseau));
 
         //rechercher si le vaisseau est déja utilisé
-        if (missionRepo.vaisseauDejaUtilise(vaisseau)) {
+        if (missionRepository.vaisseauDejaUtilise(vaisseau)) {
             throw new IllegalArgumentException("Mission refusée, le vaisseau est déjà utilisé pour une autre mission.");
         }
 
@@ -54,21 +54,21 @@ public class MissionService {
 
         List<Personnage> equipage = new ArrayList<>();
         for (Integer idPersonnage : equipageIds) {
-            equipage.add(personnagerepo.findById(idPersonnage)
+            equipage.add(personnageRepository.findById(idPersonnage)
                     .orElseThrow(() -> new IllegalArgumentException("Personnage introuvable : " + idPersonnage)));
         }
 
-        Mission mission = new Mission(UUID.randomUUID(), creerMissionDTO.nom(), planetecible, vaisseau, equipage);
-        return MissionDTO.fromModel(missionRepo.addMission(mission));
+        Mission mission = new Mission(UUID.randomUUID(), creerMissionDTO.nom(), planeteCible, vaisseau, equipage);
+        return MissionDTO.fromModel(missionRepository.addMission(mission));
     }
 
     public List<MissionDTO> findAll() {
-        return missionRepo.findAll().stream().map(MissionDTO::fromModel).toList();
+        return missionRepository.findAll().stream().map(MissionDTO::fromModel).toList();
     }
 
     // Trouver une mission par id
     public MissionDTO findById(UUID id) {
-        return missionRepo.findById(id)
+        return missionRepository.findById(id)
                 .map(MissionDTO::fromModel)
                 .orElseThrow(() -> new IllegalArgumentException("Mission introuvable : " + id));
     }

@@ -35,13 +35,13 @@ class MissionServiceTest {
 
     // Une mission valide est créée et enregistrée avec ses bonnes données
     @Test
-    void creerMission_valide_ajouteLaMission() {
+    void creerMissionValide() {
 
         UUID id = service.creerMission(missionValide("Raid sur Tatooine")).id();
 
         MissionDTO mission = service.findById(id);
         assertEquals("Raid sur Tatooine", mission.nom());
-        assertEquals("Tatooine", mission.planetecible().nom());
+        assertEquals("Tatooine", mission.planeteCible().nom());
         assertEquals("X-wing", mission.vaisseau().nom());
         assertEquals(1, mission.equipage().size());
         assertEquals("Luke Skywalker", mission.equipage().get(0).nom());
@@ -49,7 +49,7 @@ class MissionServiceTest {
 
     // Chercher une mission par un id existant retourne cette mission
     @Test
-    void missionFindById_existante_retourneLaMission() {
+    void findMissionExistante() {
         UUID id = service.creerMission(missionValide("Reconnaissance")).id();
 
         assertEquals(id, service.findById(id).id());
@@ -57,7 +57,7 @@ class MissionServiceTest {
 
     // Deux missions créées à la suite reçoivent des ids différents
     @Test
-    void creerMission_idsUniques() {
+    void idsUniques() {
         UUID premier = service.creerMission(missionValide("Première")).id();
 
         // Autre vaisseau (Millennium Falcon, équipage de 4)
@@ -68,13 +68,13 @@ class MissionServiceTest {
 
     // Chercher une mission par un id inconnu lève une IllegalArgumentException
     @Test
-    void missionFindById_inexistante_leveUneException() {
+    void findMissionInexistante() {
         assertThrows(IllegalArgumentException.class, () -> service.findById(UUID.randomUUID()));
     }
 
     // Une mission avec un nom vide est refusée et n'est pas enregistrée
     @Test
-    void creerMission_nomVide_estRefusee() {
+    void nomVide() {
 
         assertThrows(IllegalArgumentException.class, () -> service.creerMission(new CreerMissionDTO("", 1, 12, List.of(1))));
         assertTrue(missionRepo.findAll().isEmpty());
@@ -82,7 +82,7 @@ class MissionServiceTest {
 
     // Une mission sur une planète inconnue est refusée et n'est pas enregistrée
     @Test
-    void creerMission_planeteInconnue_estRefusee() {
+    void planeteInconnue() {
 
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> service.creerMission(new CreerMissionDTO("Mission", 99, 12, List.of(1))));
@@ -92,7 +92,7 @@ class MissionServiceTest {
 
     // Une mission avec un vaisseau inconnu est refusée
     @Test
-    void creerMission_vaisseauInconnu_estRefusee() {
+    void vaisseauInconnu() {
 
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> service.creerMission(new CreerMissionDTO("Mission", 1, 999, List.of(1))));
@@ -101,7 +101,7 @@ class MissionServiceTest {
 
     // Une mission en double avec un vaisseau déjà utilisé est refusée
     @Test
-    void creerMission_vaisseauDejaUtilise_estRefusee() {
+    void vaisseauDejaUtilise() {
         service.creerMission(missionValide("Première mission"));
 
         // Même vaisseau (X-wing) pour une seconde mission
@@ -110,5 +110,63 @@ class MissionServiceTest {
                 () -> service.creerMission(new CreerMissionDTO("Seconde mission", 2, 12, List.of(5))));
         assertTrue(e.getMessage().contains("déjà utilisé"));
         assertEquals(1, missionRepo.findAll().size());
+    }
+
+    // Une mission avec un nom null est refusée et n'est pas enregistrée
+    @Test
+    void nomNull() {
+        assertThrows(IllegalArgumentException.class, () -> service.creerMission(missionValide(null)));
+        assertTrue(missionRepo.findAll().isEmpty());
+    }
+
+    // Un équipage null est refusé
+    @Test
+    void equipageNull() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 12, null)));
+        assertTrue(e.getMessage().contains("équipage"));
+        assertTrue(missionRepo.findAll().isEmpty());
+    }
+
+    // Le Millennium Falcon demande 4 personnes : 3 ne suffisent pas
+    @Test
+    void equipageTropPetit() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 10, List.of(1, 5, 9))));
+        assertTrue(e.getMessage().contains("4 personnage(s)"));
+        assertTrue(missionRepo.findAll().isEmpty());
+    }
+
+    // Le X-wing demande 1 personne : 2 c'est trop
+    @Test
+    void equipageTropGrand() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 12, List.of(1, 5))));
+        assertTrue(e.getMessage().contains("1 personnage(s)"));
+        assertTrue(missionRepo.findAll().isEmpty());
+    }
+
+    // Une mission avec un personnage inconnu est refusée et n'est pas enregistrée
+    @Test
+    void personnageInconnu() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 10, List.of(1, 5, 9, 999))));
+        assertTrue(e.getMessage().contains("Personnage introuvable : 999"));
+        assertTrue(missionRepo.findAll().isEmpty());
+    }
+
+    // Sans aucune mission créée, la liste est vide
+    @Test
+    void findAllVide() {
+        assertTrue(service.findAll().isEmpty());
+    }
+
+    // findAll retourne toutes les missions créées, dans l'ordre d'ajout
+    @Test
+    void findAllMissions() {
+        MissionDTO premiere = service.creerMission(missionValide("Première"));
+        MissionDTO seconde = service.creerMission(new CreerMissionDTO("Seconde", 2, 10, List.of(1, 5, 9, 13)));
+
+        assertEquals(List.of(premiere, seconde), service.findAll());
     }
 }
