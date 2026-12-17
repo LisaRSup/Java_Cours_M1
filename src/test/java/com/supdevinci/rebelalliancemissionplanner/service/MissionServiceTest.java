@@ -155,6 +155,33 @@ class MissionServiceTest {
         assertTrue(missionRepo.findAll().isEmpty());
     }
 
+    // R4 : un équipage sans pilote du vaisseau est refusé (Leia ne pilote pas le X-wing)
+    @Test
+    void equipageSansPilote() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 12, List.of(5))));
+        assertTrue(e.getMessage().contains("pilote"));
+        assertTrue(missionRepo.findAll().isEmpty());
+    }
+
+    // R4 : n'importe quel pilote du vaisseau convient, pas seulement Luke (Wedge pilote le X-wing)
+    @Test
+    void autrePiloteDuVaisseau() {
+        MissionDTO mission = service.creerMission(new CreerMissionDTO("Mission", 1, 12, List.of(18)));
+
+        assertEquals("Wedge Antilles", mission.equipage().get(0).nom());
+        assertEquals(1, missionRepo.findAll().size());
+    }
+
+    // R4 : le pilote d'un autre vaisseau ne compte pas (Chewbacca pilote le Millennium Falcon, pas le X-wing)
+    @Test
+    void piloteDUnAutreVaisseau() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 12, List.of(13))));
+        assertTrue(e.getMessage().contains("pilote"));
+        assertTrue(missionRepo.findAll().isEmpty());
+    }
+
     // Sans aucune mission créée, la liste est vide
     @Test
     void findAllVide() {

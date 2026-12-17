@@ -58,6 +58,13 @@ public class MissionService {
                     .orElseThrow(() -> new IllegalArgumentException("Personnage introuvable : " + idPersonnage)));
         }
 
+        // R4 : l'équipage doit compter au moins un pilote du vaisseau
+        boolean contientUnPilote = equipage.stream()
+                .anyMatch(personnage -> vaisseau.estPilotablePar(personnage.id()));
+        if (!contientUnPilote) {
+            throw new IllegalArgumentException("Mission refusée, l'équipage doit compter au moins un pilote du vaisseau " + vaisseau.nom() + ".");
+        }
+
         Mission mission = new Mission(UUID.randomUUID(), creerMissionDTO.nom(), planeteCible, vaisseau, equipage);
         return MissionDTO.fromModel(missionRepository.addMission(mission));
     }
