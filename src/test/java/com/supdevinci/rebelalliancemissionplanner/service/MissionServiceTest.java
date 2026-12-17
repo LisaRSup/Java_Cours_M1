@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.supdevinci.rebelalliancemissionplanner.dto.CreerMissionDTO;
+import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.dto.MissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.repository.*;
 
@@ -66,10 +67,10 @@ class MissionServiceTest {
         assertNotEquals(premier, second);
     }
 
-    // Chercher une mission par un id inconnu lève une IllegalArgumentException
+    // Chercher une mission par un id inconnu lève une RessourceIntrouvableException
     @Test
     void findMissionInexistante() {
-        assertThrows(IllegalArgumentException.class, () -> service.findById(UUID.randomUUID()));
+        assertThrows(RessourceIntrouvableException.class, () -> service.findById(UUID.randomUUID()));
     }
 
     // Une mission avec un nom vide est refusée et n'est pas enregistrée

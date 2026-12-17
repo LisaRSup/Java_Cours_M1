@@ -2,6 +2,7 @@ package com.supdevinci.rebelalliancemissionplanner.service;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
 import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepository;
+import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,7 +20,7 @@ public class PlaneteService {
     }
 
     public Planete findById(int id) {
-        return planeteRepository.findById(id).orElseThrow();
+        return planeteRepository.findById(id).orElseThrow(() -> new RessourceIntrouvableException("Planète introuvable : " + id));
     }
 
 }

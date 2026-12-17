@@ -1,9 +1,8 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
-import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepository;
-import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepository;
+import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,7 +20,7 @@ public class PersonnageService {
     }
 
     public Personnage findById(int id) {
-        return personnageRepository.findById(id).orElseThrow();
+        return personnageRepository.findById(id).orElseThrow(() -> new RessourceIntrouvableException("Personnage introuvable : " + id));
     }
 
 }

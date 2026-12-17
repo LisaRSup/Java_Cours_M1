@@ -1,6 +1,9 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
 import com.supdevinci.rebelalliancemissionplanner.dto.CreerMissionDTO;
+import com.supdevinci.rebelalliancemissionplanner.exception.MissionRefuseeException;
+import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
+import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaUtiliseException;
 import com.supdevinci.rebelalliancemissionplanner.dto.MissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
@@ -34,35 +37,35 @@ public class MissionService {
     public MissionDTO creerMission(CreerMissionDTO creerMissionDTO) {
         int idPlanete = creerMissionDTO.planeteId();
         Planete planeteCible = planeteRepository.findById(idPlanete)
-                .orElseThrow(() -> new IllegalArgumentException("Mission refusée, la planète est introuvable : " + idPlanete));
+                .orElseThrow(() -> new MissionRefuseeException("Mission refusée, la planète est introuvable : " + idPlanete));
 
         int idVaisseau = creerMissionDTO.vaisseauId();
         Vaisseau vaisseau = vaisseauRepository.findById(idVaisseau)
-                .orElseThrow(() -> new IllegalArgumentException("Mission refusée, le vaisseau est introuvable : " + idVaisseau));
+                .orElseThrow(() -> new MissionRefuseeException("Mission refusée, le vaisseau est introuvable : " + idVaisseau));
 
         //rechercher si le vaisseau est déja utilisé
         if (missionRepository.vaisseauDejaUtilise(vaisseau)) {
-            throw new IllegalArgumentException("Mission refusée, le vaisseau est déjà utilisé pour une autre mission.");
+            throw new VaisseauDejaUtiliseException("Mission refusée, le vaisseau est déjà utilisé pour une autre mission.");
         }
 
         // Pilote + passagers
         int tailleEquipe = vaisseau.capacitePassagers() + 1;
         List<Integer> equipageIds = creerMissionDTO.equipageIds();
         if (equipageIds == null || equipageIds.size() != tailleEquipe) {
-            throw new IllegalArgumentException("Mission refusée, l'équipage doit contenir " + tailleEquipe + " personnage(s).");
+            throw new MissionRefuseeException("Mission refusée, l'équipage doit contenir " + tailleEquipe + " personnage(s).");
         }
 
         List<Personnage> equipage = new ArrayList<>();
         for (Integer idPersonnage : equipageIds) {
             equipage.add(personnageRepository.findById(idPersonnage)
-                    .orElseThrow(() -> new IllegalArgumentException("Personnage introuvable : " + idPersonnage)));
+                    .orElseThrow(() -> new MissionRefuseeException("Personnage introuvable : " + idPersonnage)));
         }
 
         // R4 : l'équipage doit compter au moins un pilote du vaisseau
         boolean contientUnPilote = equipage.stream()
                 .anyMatch(personnage -> vaisseau.estPilotablePar(personnage.id()));
         if (!contientUnPilote) {
-            throw new IllegalArgumentException("Mission refusée, l'équipage doit compter au moins un pilote du vaisseau " + vaisseau.nom() + ".");
+            throw new MissionRefuseeException("Mission refusée, l'équipage doit compter au moins un pilote du vaisseau " + vaisseau.nom() + ".");
         }
 
         Mission mission = new Mission(UUID.randomUUID(), creerMissionDTO.nom(), planeteCible, vaisseau, equipage);
@@ -77,6 +80,6 @@ public class MissionService {
     public MissionDTO findById(UUID id) {
         return missionRepository.findById(id)
                 .map(MissionDTO::fromModel)
-                .orElseThrow(() -> new IllegalArgumentException("Mission introuvable : " + id));
+                .orElseThrow(() -> new RessourceIntrouvableException("Mission introuvable : " + id));
     }
 }

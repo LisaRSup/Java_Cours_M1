@@ -3,6 +3,7 @@ package com.supdevinci.rebelalliancemissionplanner.controller;
 import com.supdevinci.rebelalliancemissionplanner.dto.CreerMissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.dto.MissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -31,7 +32,7 @@ public class MissionController {
     }
 
     @PostMapping
-    public ResponseEntity<MissionDTO> creerMission(@RequestBody CreerMissionDTO dto) {
+    public ResponseEntity<MissionDTO> creerMission(@Valid @RequestBody CreerMissionDTO dto) {
         MissionDTO mission = missionService.creerMission(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(mission);
     }
