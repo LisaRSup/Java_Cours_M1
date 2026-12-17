@@ -60,8 +60,8 @@ class MissionServiceTest {
     void idsUniques() {
         UUID premier = service.creerMission(missionValide("Première")).id();
 
-        // Autre vaisseau (Millennium Falcon, équipage de 4)
-        UUID second = service.creerMission(new CreerMissionDTO("Seconde", 2, 10, List.of(1, 5, 9, 13))).id();
+        // Autre vaisseau (Millennium Falcon, équipage de 7)
+        UUID second = service.creerMission(new CreerMissionDTO("Seconde", 2, 10, List.of(1, 5, 9, 13, 14, 18, 19))).id();
 
         assertNotEquals(premier, second);
     }
@@ -128,12 +128,12 @@ class MissionServiceTest {
         assertTrue(missionRepo.findAll().isEmpty());
     }
 
-    // Le Millennium Falcon demande 4 personnes : 3 ne suffisent pas
+    // Le Millennium Falcon demande 7 personnes : 6 ne suffisent pas
     @Test
     void equipageTropPetit() {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 10, List.of(1, 5, 9))));
-        assertTrue(e.getMessage().contains("4 personnage(s)"));
+                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 10, List.of(1, 5, 9, 13, 14, 18))));
+        assertTrue(e.getMessage().contains("7 personnage(s)"));
         assertTrue(missionRepo.findAll().isEmpty());
     }
 
@@ -150,7 +150,7 @@ class MissionServiceTest {
     @Test
     void personnageInconnu() {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 10, List.of(1, 5, 9, 999))));
+                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 10, List.of(1, 5, 9, 13, 14, 18, 999))));
         assertTrue(e.getMessage().contains("Personnage introuvable : 999"));
         assertTrue(missionRepo.findAll().isEmpty());
     }
@@ -192,7 +192,7 @@ class MissionServiceTest {
     @Test
     void findAllMissions() {
         MissionDTO premiere = service.creerMission(missionValide("Première"));
-        MissionDTO seconde = service.creerMission(new CreerMissionDTO("Seconde", 2, 10, List.of(1, 5, 9, 13)));
+        MissionDTO seconde = service.creerMission(new CreerMissionDTO("Seconde", 2, 10, List.of(1, 5, 9, 13, 14, 18, 19)));
 
         assertEquals(List.of(premiere, seconde), service.findAll());
     }
