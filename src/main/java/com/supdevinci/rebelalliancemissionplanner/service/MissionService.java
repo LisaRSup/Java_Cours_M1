@@ -65,7 +65,7 @@ public class MissionService {
         }
 
         Mission mission = new Mission(null, nom, planetecible, vaisseau, equipage);
-        missionRepo.addMission(mission);
+        mission = missionRepo.addMission(mission);
         System.out.println(mission);
 
         return mission;
