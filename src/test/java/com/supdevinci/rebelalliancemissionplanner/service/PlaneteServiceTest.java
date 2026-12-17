@@ -3,7 +3,7 @@ package com.supdevinci.rebelalliancemissionplanner.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.NoSuchElementException;
+import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
 
 import org.junit.jupiter.api.Test;
 
@@ -25,15 +25,15 @@ class PlaneteServiceTest {
         assertEquals("Tatooine", service.findById(1).nom());
     }
 
-    // Un id inconnu lève une NoSuchElementException
+    // Un id inconnu lève une RessourceIntrouvableException
     @Test
     void findByIdInconnu() {
-        assertThrows(NoSuchElementException.class, () -> service.findById(999));
+        assertThrows(RessourceIntrouvableException.class, () -> service.findById(999));
     }
 
-    // Un id négatif lève une NoSuchElementException
+    // Un id négatif lève une RessourceIntrouvableException
     @Test
     void findByIdNegatif() {
-        assertThrows(NoSuchElementException.class, () -> service.findById(-1));
+        assertThrows(RessourceIntrouvableException.class, () -> service.findById(-1));
     }
 }

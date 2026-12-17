@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Test;
 
 import com.supdevinci.rebelalliancemissionplanner.dto.CreerMissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
+import com.supdevinci.rebelalliancemissionplanner.exception.MissionRefuseeException;
+import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaUtiliseException;
 import com.supdevinci.rebelalliancemissionplanner.dto.MissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.repository.*;
 
@@ -85,7 +87,7 @@ class MissionServiceTest {
     @Test
     void planeteInconnue() {
 
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+        MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
                 () -> service.creerMission(new CreerMissionDTO("Mission", 99, 12, List.of(1))));
         assertTrue(e.getMessage().contains("planète"));
         assertTrue(missionRepo.findAll().isEmpty());
@@ -95,7 +97,7 @@ class MissionServiceTest {
     @Test
     void vaisseauInconnu() {
 
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+        MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
                 () -> service.creerMission(new CreerMissionDTO("Mission", 1, 999, List.of(1))));
         assertTrue(e.getMessage().contains("vaisseau"));
     }
@@ -107,7 +109,7 @@ class MissionServiceTest {
 
         // Même vaisseau (X-wing) pour une seconde mission
 
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+        VaisseauDejaUtiliseException e = assertThrows(VaisseauDejaUtiliseException.class,
                 () -> service.creerMission(new CreerMissionDTO("Seconde mission", 2, 12, List.of(5))));
         assertTrue(e.getMessage().contains("déjà utilisé"));
         assertEquals(1, missionRepo.findAll().size());
@@ -123,7 +125,7 @@ class MissionServiceTest {
     // Un équipage null est refusé
     @Test
     void equipageNull() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+        MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
                 () -> service.creerMission(new CreerMissionDTO("Mission", 1, 12, null)));
         assertTrue(e.getMessage().contains("équipage"));
         assertTrue(missionRepo.findAll().isEmpty());
@@ -132,7 +134,7 @@ class MissionServiceTest {
     // Le Millennium Falcon demande 7 personnes : 6 ne suffisent pas
     @Test
     void equipageTropPetit() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+        MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
                 () -> service.creerMission(new CreerMissionDTO("Mission", 1, 10, List.of(1, 5, 9, 13, 14, 18))));
         assertTrue(e.getMessage().contains("7 personnage(s)"));
         assertTrue(missionRepo.findAll().isEmpty());
@@ -141,7 +143,7 @@ class MissionServiceTest {
     // Le X-wing demande 1 personne : 2 c'est trop
     @Test
     void equipageTropGrand() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+        MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
                 () -> service.creerMission(new CreerMissionDTO("Mission", 1, 12, List.of(1, 5))));
         assertTrue(e.getMessage().contains("1 personnage(s)"));
         assertTrue(missionRepo.findAll().isEmpty());
@@ -150,7 +152,7 @@ class MissionServiceTest {
     // Une mission avec un personnage inconnu est refusée et n'est pas enregistrée
     @Test
     void personnageInconnu() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+        MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
                 () -> service.creerMission(new CreerMissionDTO("Mission", 1, 10, List.of(1, 5, 9, 13, 14, 18, 999))));
         assertTrue(e.getMessage().contains("Personnage introuvable : 999"));
         assertTrue(missionRepo.findAll().isEmpty());
@@ -159,7 +161,7 @@ class MissionServiceTest {
     // R4 : un équipage sans pilote du vaisseau est refusé (Leia ne pilote pas le X-wing)
     @Test
     void equipageSansPilote() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+        MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
                 () -> service.creerMission(new CreerMissionDTO("Mission", 1, 12, List.of(5))));
         assertTrue(e.getMessage().contains("pilote"));
         assertTrue(missionRepo.findAll().isEmpty());
@@ -177,7 +179,7 @@ class MissionServiceTest {
     // R4 : le pilote d'un autre vaisseau ne compte pas (Chewbacca pilote le Millennium Falcon, pas le X-wing)
     @Test
     void piloteDUnAutreVaisseau() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+        MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
                 () -> service.creerMission(new CreerMissionDTO("Mission", 1, 12, List.of(13))));
         assertTrue(e.getMessage().contains("pilote"));
         assertTrue(missionRepo.findAll().isEmpty());
