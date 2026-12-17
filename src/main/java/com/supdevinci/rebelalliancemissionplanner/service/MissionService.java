@@ -65,10 +65,10 @@ public class MissionService {
         }
 
         Mission mission = new Mission(null, nom, planetecible, vaisseau, equipage);
-
+        missionRepo.addMission(mission);
         System.out.println(mission);
 
-        return missionRepo.addMission(mission);
+        return mission;
     }
 
     // Trouver une mission par id
