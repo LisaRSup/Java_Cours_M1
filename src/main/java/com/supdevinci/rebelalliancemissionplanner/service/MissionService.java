@@ -5,15 +5,14 @@ import com.supdevinci.rebelalliancemissionplanner.exception.MissionRefuseeExcept
 import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaUtiliseException;
 import com.supdevinci.rebelalliancemissionplanner.dto.MissionDTO;
-import com.supdevinci.rebelalliancemissionplanner.model.Mission;
-import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
-import com.supdevinci.rebelalliancemissionplanner.model.Planete;
-import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
+import com.supdevinci.rebelalliancemissionplanner.model.*;
 import com.supdevinci.rebelalliancemissionplanner.repository.*;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
+import static com.supdevinci.rebelalliancemissionplanner.model.StatutEnum.*;
 
 
 // Mission(UUID id, String nom, Planete planeteCible, Vaisseau vaisseau, List<Personnage> equipage)
@@ -68,7 +67,7 @@ public class MissionService {
             throw new MissionRefuseeException("Mission refusée, l'équipage doit compter au moins un pilote du vaisseau " + vaisseau.nom() + ".");
         }
 
-        Mission mission = new Mission(UUID.randomUUID(), creerMissionDTO.nom(), planeteCible, vaisseau, equipage);
+        Mission mission = new Mission(UUID.randomUUID(), creerMissionDTO.nom(), planeteCible, vaisseau, equipage, PLANIFIEE);
         return MissionDTO.fromModel(missionRepository.addMission(mission));
     }
 
@@ -81,5 +80,16 @@ public class MissionService {
         return missionRepository.findById(id)
                 .map(MissionDTO::fromModel)
                 .orElseThrow(() -> new RessourceIntrouvableException("Mission introuvable : " + id));
+    }
+
+    // Logique métier pour mettre à jour la statut
+    public MissionDTO UpdateStatut(Mission mission) {
+        switch (mission.getStatutEnum()) {
+            case EN_COURS -> mission.setStatutEnum(TERMINEE);
+            case PLANIFIEE -> mission.setStatutEnum(EN_COURS);
+            case TERMINEE -> System.out.println("La mission est déjà terminée");
+        }
+
+        return MissionDTO.fromModel(mission);
     }
 }

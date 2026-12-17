@@ -3,10 +3,24 @@ package com.supdevinci.rebelalliancemissionplanner.model;
 import java.util.List;
 import java.util.UUID;
 
-// Record d'une mission
-public record Mission(UUID id, String nom, Planete planeteCible, Vaisseau vaisseau, List<Personnage> equipage) {
+// Class d'une mission
+public class Mission {
 
-    public Mission {
+    private UUID id;
+    private String nom;
+    private Planete planeteCible;
+    private Vaisseau vaisseau;
+    private List<Personnage> equipage;
+    private StatutEnum statutEnum;
+
+    public Mission(UUID id, String nom, Planete planeteCible, Vaisseau vaisseau, List<Personnage> equipage, StatutEnum statutEnum) {
+        this.id = id;
+        this.nom = nom;
+        this.planeteCible = planeteCible;
+        this.vaisseau = vaisseau;
+        this.equipage = List.copyOf(equipage);
+        this.statutEnum = statutEnum;
+
         if (nom == null || nom.isBlank()) {
             throw new IllegalArgumentException("Le nom de la mission est obligatoire");
         }
@@ -22,6 +36,13 @@ public record Mission(UUID id, String nom, Planete planeteCible, Vaisseau vaisse
         return sb.toString();
     }
 
+    public StatutEnum getStatutEnum() {
+        return statutEnum;
+    }
+
+    public void setStatutEnum(StatutEnum statutEnum) {
+        this.statutEnum = statutEnum;
+    }
 
 
 }
