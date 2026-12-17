@@ -9,4 +9,9 @@ public record Personnage(int id, String nom) {
             throw new IllegalArgumentException("Le nom du personnage " + id + " est obligatoire");
         }
     }
+
+    @Override
+    public String toString() {
+        return "Personnage n°" + id + " - " + nom + "\n";
+    }
 }

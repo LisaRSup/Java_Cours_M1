@@ -13,4 +13,9 @@ public record Vaisseau(int id, String nom, int capacitePassagers) {
             throw new IllegalArgumentException("Capacité négative pour le vaisseau " + nom + " : " + capacitePassagers);
         }
     }
+
+    @Override
+    public String toString() {
+        return "Vaisseau n°" + id + " - " + nom + " - " + capacitePassagers + " passagers max (hors pilote)";
+    }
 }

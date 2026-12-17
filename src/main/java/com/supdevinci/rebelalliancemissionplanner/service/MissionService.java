@@ -37,14 +37,14 @@ public class MissionService {
         int id_planete = scanner.nextInt();
         Planete planetecible = planeterepo.findById(id_planete)
                 .orElseThrow(() -> new IllegalArgumentException("Mission refusée, la planète est introuvable : " + id_planete));
-        System.out.println(planetecible);
+        //System.out.println(planetecible);
 
         // Le vaisseau à choisir
         System.out.println("Entrer l'id du vaisseau  : ");
         int id_vaisseau = scanner.nextInt();
         Vaisseau vaisseau = vaisseaurepo.findById(id_vaisseau)
                 .orElseThrow(() -> new IllegalArgumentException("Mission refusée, le vaisseau est introuvable : " + id_vaisseau));
-        System.out.println(vaisseau);
+        //System.out.println(vaisseau);
 
         //rechercher si le vaisseau est déja utilisé
         if(missionRepo.vaisseauDejaUtilise(vaisseau)) throw new IllegalArgumentException("Mission refusée, le vaisseau est déjà utilisé pour une autre mission.");
@@ -60,13 +60,15 @@ public class MissionService {
             int id_personnage = scanner.nextInt();
             Personnage personnage = personnagerepo.findById(id_personnage)
                     .orElseThrow(() -> new IllegalArgumentException("Personnage introuvable : " + id_personnage));
-            System.out.println(personnage);
+            //System.out.println(personnage);
             equipage.add(personnage);
         }
 
-        System.out.println("L'équipage est " + equipage);
+        Mission mission = new Mission(null, nom, planetecible, vaisseau, equipage);
 
-        return missionRepo.addMission(new Mission(null, nom, planetecible, vaisseau, equipage));
+        System.out.println(mission);
+
+        return missionRepo.addMission(mission);
     }
 
     // Trouver une mission par id

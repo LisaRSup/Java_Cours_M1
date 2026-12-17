@@ -9,4 +9,9 @@ public record Planete(int id, String nom) {
             throw new IllegalArgumentException("Le nom de la planète " + id + " est obligatoire");
         }
     }
+
+    @Override
+    public String toString() {
+        return "Planete n°" + id + " - " + nom;
+    }
 }
