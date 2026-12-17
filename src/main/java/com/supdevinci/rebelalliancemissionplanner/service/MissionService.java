@@ -16,13 +16,21 @@ import java.util.UUID;
 @Service
 public class MissionService {
     //Appel des Repositories
-    static PlaneteRepository planeterepo = new PlaneteRepositoryInMemory();
-    static VaisseauRepository vaisseaurepo = new VaisseauRepositoryInMemory();
-    static PersonnageRepository personnagerepo = new PersonnageRepositoryInMemory();
-    static MissionRepository missionRepo = new MissionnRepositoryInMemory();
+    private final PlaneteRepository planeterepo;
+    private final VaisseauRepository vaisseaurepo;
+    private final PersonnageRepository personnagerepo;
+    private final MissionRepository missionRepo;
+
+    public MissionService(PlaneteRepository planeterepo, VaisseauRepository vaisseaurepo,
+                          PersonnageRepository personnagerepo, MissionRepository missionRepo) {
+        this.planeterepo = planeterepo;
+        this.vaisseaurepo = vaisseaurepo;
+        this.personnagerepo = personnagerepo;
+        this.missionRepo = missionRepo;
+    }
 
     // Service pour créer des missions
-    public static Mission CreerMission() {
+    public Mission creerMission() {
         Scanner scanner = new Scanner(System.in);
 
         // Nom de la mission
@@ -66,8 +74,12 @@ public class MissionService {
         return missionRepo.addMission(mission);
     }
 
+    public List<Mission> findAll() {
+        return missionRepo.findAll();
+    }
+
     // Trouver une mission par id
-    public static Mission missionFindById(UUID id) {
+    public Mission findById(UUID id) {
         return missionRepo.findById(id).orElseThrow(() -> new IllegalArgumentException("Mission introuvable : " + id));
     }
 }

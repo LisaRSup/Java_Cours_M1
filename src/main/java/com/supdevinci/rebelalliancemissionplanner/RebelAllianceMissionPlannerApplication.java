@@ -10,7 +10,5 @@ public class RebelAllianceMissionPlannerApplication {
 
      static void main(String[] args) {
         SpringApplication.run(RebelAllianceMissionPlannerApplication.class, args);
-        Mission mission = MissionService.CreerMission();
-        System.out.println(MissionService.missionFindById(mission.id()));
     }
 }

@@ -14,15 +14,20 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
+import com.supdevinci.rebelalliancemissionplanner.repository.*;
 
 class MissionServiceTest {
 
+    private MissionRepository missionRepo;
+    private MissionService service;
     private final InputStream originalIn = System.in;
 
     @BeforeEach
-    void viderMissions() {
-        // Le repository in-memory est statique : on le vide pour isoler chaque test
-        MissionService.missionRepo.findAll().clear();
+    void initialiser() {
+        // Un repository et un service neufs pour chaque test
+        missionRepo = new MissionRepositoryInMemory();
+        service = new MissionService(new PlaneteRepositoryInMemory(), new VaisseauRepositoryInMemory(),
+                new PersonnageRepositoryInMemory(), missionRepo);
     }
 
     @AfterEach
@@ -44,9 +49,9 @@ class MissionServiceTest {
     void creerMission_valide_ajouteLaMission() {
         saisieMissionValide("Raid sur Tatooine");
 
-        UUID id = MissionService.CreerMission().id();
+        UUID id = service.creerMission().id();
 
-        Mission mission = MissionService.missionFindById(id);
+        Mission mission = service.findById(id);
         assertEquals("Raid sur Tatooine", mission.nom());
         assertEquals("Tatooine", mission.planetecible().nom());
         assertEquals("X-wing", mission.vaisseau().nom());
@@ -58,20 +63,20 @@ class MissionServiceTest {
     @Test
     void missionFindById_existante_retourneLaMission() {
         saisieMissionValide("Reconnaissance");
-        UUID id = MissionService.CreerMission().id();
+        UUID id = service.creerMission().id();
 
-        assertEquals(id, MissionService.missionFindById(id).id());
+        assertEquals(id, service.findById(id).id());
     }
 
     // Deux missions créées à la suite reçoivent des ids différents
     @Test
     void creerMission_idsUniques() {
         saisieMissionValide("Première");
-        UUID premier = MissionService.CreerMission().id();
+        UUID premier = service.creerMission().id();
 
         // Autre vaisseau (Millennium Falcon, équipage de 7)
         saisie("Seconde", "2", "10", "1", "5", "9", "13", "14", "18", "25");
-        UUID second = MissionService.CreerMission().id();
+        UUID second = service.creerMission().id();
 
         assertNotEquals(premier, second);
     }
@@ -79,7 +84,7 @@ class MissionServiceTest {
     // Chercher une mission par un id inconnu lève une IllegalArgumentException
     @Test
     void missionFindById_inexistante_leveUneException() {
-        assertThrows(IllegalArgumentException.class, () -> MissionService.missionFindById(UUID.randomUUID()));
+        assertThrows(IllegalArgumentException.class, () -> service.findById(UUID.randomUUID()));
     }
 
     // Une mission avec un nom vide est refusée et n'est pas enregistrée
@@ -87,8 +92,8 @@ class MissionServiceTest {
     void creerMission_nomVide_estRefusee() {
         saisie("", "1", "12", "1");
 
-        assertThrows(IllegalArgumentException.class, () -> MissionService.CreerMission());
-        assertTrue(MissionService.missionRepo.findAll().isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> service.creerMission());
+        assertTrue(missionRepo.findAll().isEmpty());
     }
 
     // Une mission sur une planète inconnue est refusée et n'est pas enregistrée
@@ -97,9 +102,9 @@ class MissionServiceTest {
         saisie("Mission", "99", "12", "1");
 
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> MissionService.CreerMission());
+                () -> service.creerMission());
         assertTrue(e.getMessage().contains("planète"));
-        assertTrue(MissionService.missionRepo.findAll().isEmpty());
+        assertTrue(missionRepo.findAll().isEmpty());
     }
 
     // Une mission avec un vaisseau inconnu est refusée
@@ -108,7 +113,7 @@ class MissionServiceTest {
         saisie("Mission", "1", "999", "1");
 
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> MissionService.CreerMission());
+                () -> service.creerMission());
         assertTrue(e.getMessage().contains("vaisseau"));
     }
 
@@ -116,14 +121,14 @@ class MissionServiceTest {
     @Test
     void creerMission_vaisseauDejaUtilise_estRefusee() {
         saisieMissionValide("Première mission");
-        MissionService.CreerMission();
+        service.creerMission();
 
         // Même vaisseau (X-wing) pour une seconde mission
         saisie("Seconde mission", "2", "12", "5");
 
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> MissionService.CreerMission());
+                () -> service.creerMission());
         assertTrue(e.getMessage().contains("déjà utilisé"));
-        assertEquals(1, MissionService.missionRepo.findAll().size());
+        assertEquals(1, missionRepo.findAll().size());
     }
 }
