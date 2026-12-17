@@ -32,3 +32,29 @@ Les identifiants sont ceux de [SWAPI](https://swapi.dev). Les implémentations s
 > Les noms des classes, des attributs, des méthodes et des packages **ne sont pas imposés** : renommez, déplacez, complétez librement.
 
 Tout le reste (missions, règles métier, API, persistance, client SWAPI) est à écrire.
+
+## Routes API
+
+Voici l'ensemble des routes API réalisé :
+
+- Les routes missions pour consulter, chercher par id, et créer de nouvelles missions
+
+```bash
+GET /api/missions
+GET /api/missions/{id}
+POST /api/missions
+```
+
+- Les routes planètes pour consulter, chercher par id, et créer de nouvelles missions
+
+```bash
+GET /api/planetes
+GET /api/planetes/{id}
+```
+
+- Les routes vaisseaux pour consulter, chercher par id, et créer de nouvelles missions
+
+```bash
+GET /api/vaisseaux
+GET /api/vaisseaux/{id}
+```
