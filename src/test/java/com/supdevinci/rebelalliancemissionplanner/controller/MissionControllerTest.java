@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -42,14 +41,6 @@ class MissionControllerTest {
 
     private static final String CREATION = """
             {"nom":"Raid","planeteId":1,"vaisseauId":12,"equipageIds":[1]}
-            """;
-
-    private static final String MODIFICATION = """
-            {"id":"11111111-1111-1111-1111-111111111111","nom":"Raid",
-             "planeteCible":{"id":1,"nom":"Tatooine"},
-             "vaisseau":{"id":12,"nom":"X-wing","capacitePassagers":0},
-             "equipage":[{"id":1,"nom":"Luke Skywalker"}],
-             "statutEnum":"PLANIFIEE"}
             """;
 
     // Envoie de fausses requêtes HTTP, sans lancer de serveur
@@ -167,29 +158,29 @@ class MissionControllerTest {
 
     @Test
     void miseAJourDuStatut() throws Exception {
-        when(missionService.updateStatut(any())).thenReturn(mission(StatutEnum.EN_COURS));
+        when(missionService.updateStatut(ID)).thenReturn(mission(StatutEnum.EN_COURS));
 
-        mockMvc.perform(put("/api/missions").contentType(MediaType.APPLICATION_JSON).content(MODIFICATION))
+        mockMvc.perform(put("/api/missions/{id}", ID))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statutEnum").value("EN_COURS"));
 
-        verify(missionService).updateStatut(argThat(m -> m.getId().equals(ID)));
+        verify(missionService).updateStatut(ID);
     }
 
     @Test
     void missionDejaTerminee409() throws Exception {
-        when(missionService.updateStatut(any())).thenThrow(new MissionDejaTermineeException("Terminée"));
+        when(missionService.updateStatut(ID)).thenThrow(new MissionDejaTermineeException("Terminée"));
 
-        mockMvc.perform(put("/api/missions").contentType(MediaType.APPLICATION_JSON).content(MODIFICATION))
+        mockMvc.perform(put("/api/missions/{id}", ID))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409));
     }
 
     @Test
     void limiteMissionsEnCours409() throws Exception {
-        when(missionService.updateStatut(any())).thenThrow(new LimiteMissionsEnCoursException("Limite atteinte"));
+        when(missionService.updateStatut(ID)).thenThrow(new LimiteMissionsEnCoursException("Limite atteinte"));
 
-        mockMvc.perform(put("/api/missions").contentType(MediaType.APPLICATION_JSON).content(MODIFICATION))
+        mockMvc.perform(put("/api/missions/{id}", ID))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409));
     }

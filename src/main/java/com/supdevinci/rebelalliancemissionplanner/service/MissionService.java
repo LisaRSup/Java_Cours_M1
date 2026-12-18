@@ -92,10 +92,9 @@ public class MissionService {
     }
 
     // Logique métier pour mettre à jour la statut
-    public MissionDTO updateStatut(Mission mission) {
-        // Le statut actuel est celui enregistré, pas celui envoyé par le client
-        Mission existante = missionRepository.findById(mission.getId())
-                .orElseThrow(() -> new RessourceIntrouvableException("Mission introuvable : " + mission.getId()));
+    public MissionDTO updateStatut(UUID id) {
+        Mission existante = missionRepository.findById(id)
+                .orElseThrow(() -> new RessourceIntrouvableException("Mission introuvable : " + id));
 
         switch (existante.getStatutEnum()) {
             case EN_COURS -> existante.setStatutEnum(TERMINEE);

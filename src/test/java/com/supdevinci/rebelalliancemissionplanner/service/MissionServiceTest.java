@@ -198,7 +198,7 @@ class MissionServiceTest {
     void quatriemeMissionEnCours() {
         for (int i = 0; i < 3; i++) ajouterMission(StatutEnum.EN_COURS);
 
-        assertEquals(StatutEnum.EN_COURS, service.updateStatut(ajouterMission(StatutEnum.PLANIFIEE)).statutEnum());
+        assertEquals(StatutEnum.EN_COURS, service.updateStatut(ajouterMission(StatutEnum.PLANIFIEE).getId()).statutEnum());
     }
 
     // Avec 4 missions en cours, une 5e est refusée et reste planifiée
@@ -207,7 +207,7 @@ class MissionServiceTest {
         for (int i = 0; i < 4; i++) ajouterMission(StatutEnum.EN_COURS);
         Mission mission = ajouterMission(StatutEnum.PLANIFIEE);
 
-        assertThrows(LimiteMissionsEnCoursException.class, () -> service.updateStatut(mission));
+        assertThrows(LimiteMissionsEnCoursException.class, () -> service.updateStatut(mission.getId()));
         assertEquals(StatutEnum.PLANIFIEE, service.findById(mission.getId()).statutEnum());
     }
 
@@ -217,19 +217,17 @@ class MissionServiceTest {
         Mission enCours = ajouterMission(StatutEnum.EN_COURS);
         for (int i = 0; i < 3; i++) ajouterMission(StatutEnum.EN_COURS);
 
-        service.updateStatut(enCours);
+        service.updateStatut(enCours.getId());
 
-        assertEquals(StatutEnum.EN_COURS, service.updateStatut(ajouterMission(StatutEnum.PLANIFIEE)).statutEnum());
+        assertEquals(StatutEnum.EN_COURS, service.updateStatut(ajouterMission(StatutEnum.PLANIFIEE).getId()).statutEnum());
     }
 
-    // R5 : une mission terminée ne peut plus changer de statut, même si le client l'envoie comme planifiée
+    // R5 : une mission terminée ne peut plus changer de statut
     @Test
     void missionDejaTerminee() {
         Mission terminee = ajouterMission(StatutEnum.TERMINEE);
-        Mission envoyee = new Mission(terminee.getId(), terminee.getNom(), terminee.getPlaneteCible(),
-                terminee.getVaisseau(), terminee.getEquipage(), StatutEnum.PLANIFIEE);
 
-        assertThrows(MissionDejaTermineeException.class, () -> service.updateStatut(envoyee));
+        assertThrows(MissionDejaTermineeException.class, () -> service.updateStatut(terminee.getId()));
         assertEquals(StatutEnum.TERMINEE, service.findById(terminee.getId()).statutEnum());
     }
 

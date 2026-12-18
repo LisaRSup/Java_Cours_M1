@@ -3,12 +3,13 @@ package com.supdevinci.rebelalliancemissionplanner.controller;
 import com.supdevinci.rebelalliancemissionplanner.dto.CreerMissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.dto.MissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,17 +39,16 @@ public class MissionController {
     }
 
     @PostMapping
-    public ResponseEntity<MissionDTO> creerMission(@RequestBody CreerMissionDTO dto) {
+    public ResponseEntity<MissionDTO> creerMission(@Valid @RequestBody CreerMissionDTO dto) {
         MissionDTO mission = missionService.creerMission(dto);
         LOG.info("La mission {} a été créé", mission.nom());
-        return ResponseEntity.status(HttpStatus.CREATED).body(mission);
+        return ResponseEntity.created(URI.create("/api/missions/" + mission.id())).body(mission);
     }
 
-    @PutMapping
-    public ResponseEntity<MissionDTO> updateStatut(@RequestBody MissionDTO dto) {
-        MissionDTO mission = missionService.updateStatut(dto.toModel());
-        LOG.info("Le statut de la mission a été mis à jour", mission.statutEnum());
-        return  ResponseEntity.status(HttpStatus.OK).body(mission);
-
+    @PutMapping("/{id}")
+    public MissionDTO updateStatut(@PathVariable UUID id) {
+        MissionDTO mission = missionService.updateStatut(id);
+        LOG.info("La mission {} est passée au statut {}", id, mission.statutEnum());
+        return mission;
     }
 }
