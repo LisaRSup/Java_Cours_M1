@@ -32,3 +32,12 @@ Répondez dans un fichier `NOTES.md` à la racine du dépôt (3 à 6 lignes par 
 2. Que se passerait-il si vous deviez ajouter un total ou une pagination ?
 
 - Pour ajouter un total ou une pagination, il faudrait l'envelopper dans un objet (ex. { "items": [...], "total": 42, "page": 0 }), car un tableau ne peut pas porter de métadonnées. Il faudrait aussi passer le total dans un header HTTP (X-Total-Count).
+
+# TP 2B
+
+1. 409 ou 422 ?
+- 409 : la requête est correcte, mais entre en conflit avec l'état actuel (vaisseau déjà pris). Elle pourrait réussir plus tard.
+- 422 : la requête est bien formée, mais viole une règle métier (équipage de mauvaise taille). Il faut la corriger.
+
+2. Pourquoi une action « terminer » ?
+- Le serveur garde le contrôle du cycle PLANIFIEE → EN_COURS → TERMINEE. Le client ne peut pas sauter une étape ni rouvrir une mission.
