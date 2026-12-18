@@ -28,7 +28,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -160,7 +160,7 @@ class MissionControllerTest {
     void miseAJourDuStatut() throws Exception {
         when(missionService.updateStatut(ID)).thenReturn(mission(StatutEnum.EN_COURS));
 
-        mockMvc.perform(put("/api/missions/{id}", ID))
+        mockMvc.perform(patch("/api/missions/{id}", ID))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statutEnum").value("EN_COURS"));
 
@@ -171,7 +171,7 @@ class MissionControllerTest {
     void missionDejaTerminee409() throws Exception {
         when(missionService.updateStatut(ID)).thenThrow(new MissionDejaTermineeException("Terminée"));
 
-        mockMvc.perform(put("/api/missions/{id}", ID))
+        mockMvc.perform(patch("/api/missions/{id}", ID))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409));
     }
@@ -180,7 +180,7 @@ class MissionControllerTest {
     void limiteMissionsEnCours409() throws Exception {
         when(missionService.updateStatut(ID)).thenThrow(new LimiteMissionsEnCoursException("Limite atteinte"));
 
-        mockMvc.perform(put("/api/missions/{id}", ID))
+        mockMvc.perform(patch("/api/missions/{id}", ID))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409));
     }
