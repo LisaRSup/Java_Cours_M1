@@ -11,11 +11,9 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.supdevinci.rebelalliancemissionplanner.dto.CreerMissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionRefuseeException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaUtiliseException;
-import com.supdevinci.rebelalliancemissionplanner.dto.MissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.exception.LimiteMissionsEnCoursException;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
 import com.supdevinci.rebelalliancemissionplanner.model.*;
@@ -35,39 +33,39 @@ class MissionServiceTest {
     }
 
     // X-wing (id 12, capacité 0 => équipage de 1), planète Tatooine (id 1), Luke (id 1)
-    private CreerMissionDTO missionValide(String nom) {
-        return new CreerMissionDTO(nom, 1, 12, List.of(1));
+    private Mission creerAvecXWing(String nom) {
+        return service.creerMission(nom, 1, 12, List.of(1));
     }
 
     // Une mission valide est créée et enregistrée avec ses bonnes données
     @Test
     void creerMissionValide() {
 
-        UUID id = service.creerMission(missionValide("Raid sur Tatooine")).id();
+        UUID id = creerAvecXWing("Raid sur Tatooine").getId();
 
-        MissionDTO mission = service.findById(id);
-        assertEquals("Raid sur Tatooine", mission.nom());
-        assertEquals("Tatooine", mission.planeteCible().nom());
-        assertEquals("X-wing", mission.vaisseau().nom());
-        assertEquals(1, mission.equipage().size());
-        assertEquals("Luke Skywalker", mission.equipage().get(0).nom());
+        Mission mission = service.findById(id);
+        assertEquals("Raid sur Tatooine", mission.getNom());
+        assertEquals("Tatooine", mission.getPlaneteCible().nom());
+        assertEquals("X-wing", mission.getVaisseau().nom());
+        assertEquals(1, mission.getEquipage().size());
+        assertEquals("Luke Skywalker", mission.getEquipage().get(0).nom());
     }
 
     // Chercher une mission par un id existant retourne cette mission
     @Test
     void findMissionExistante() {
-        UUID id = service.creerMission(missionValide("Reconnaissance")).id();
+        UUID id = creerAvecXWing("Reconnaissance").getId();
 
-        assertEquals(id, service.findById(id).id());
+        assertEquals(id, service.findById(id).getId());
     }
 
     // Deux missions créées à la suite reçoivent des ids différents
     @Test
     void idsUniques() {
-        UUID premier = service.creerMission(missionValide("Première")).id();
+        UUID premier = creerAvecXWing("Première").getId();
 
         // Autre vaisseau (Millennium Falcon, équipage de 7)
-        UUID second = service.creerMission(new CreerMissionDTO("Seconde", 2, 10, List.of(1, 5, 9, 13, 14, 18, 19))).id();
+        UUID second = service.creerMission("Seconde", 2, 10, List.of(1, 5, 9, 13, 14, 18, 19)).getId();
 
         assertNotEquals(premier, second);
     }
@@ -82,7 +80,7 @@ class MissionServiceTest {
     @Test
     void nomVide() {
 
-        assertThrows(IllegalArgumentException.class, () -> service.creerMission(new CreerMissionDTO("", 1, 12, List.of(1))));
+        assertThrows(IllegalArgumentException.class, () -> service.creerMission("", 1, 12, List.of(1)));
         assertTrue(missionRepo.findAll().isEmpty());
     }
 
@@ -91,7 +89,7 @@ class MissionServiceTest {
     void planeteInconnue() {
 
         RessourceIntrouvableException e = assertThrows(RessourceIntrouvableException.class,
-                () -> service.creerMission(new CreerMissionDTO("Mission", 99, 12, List.of(1))));
+                () -> service.creerMission("Mission", 99, 12, List.of(1)));
         assertTrue(e.getMessage().contains("planète"));
         assertTrue(missionRepo.findAll().isEmpty());
     }
@@ -101,19 +99,19 @@ class MissionServiceTest {
     void vaisseauInconnu() {
 
         RessourceIntrouvableException e = assertThrows(RessourceIntrouvableException.class,
-                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 999, List.of(1))));
+                () -> service.creerMission("Mission", 1, 999, List.of(1)));
         assertTrue(e.getMessage().contains("vaisseau"));
     }
 
     // Une mission en double avec un vaisseau déjà utilisé est refusée
     @Test
     void vaisseauDejaUtilise() {
-        service.creerMission(missionValide("Première mission"));
+        creerAvecXWing("Première mission");
 
         // Même vaisseau (X-wing) pour une seconde mission
 
         VaisseauDejaUtiliseException e = assertThrows(VaisseauDejaUtiliseException.class,
-                () -> service.creerMission(new CreerMissionDTO("Seconde mission", 2, 12, List.of(5))));
+                () -> service.creerMission("Seconde mission", 2, 12, List.of(5)));
         assertTrue(e.getMessage().contains("déjà utilisé"));
         assertEquals(1, missionRepo.findAll().size());
     }
@@ -121,7 +119,7 @@ class MissionServiceTest {
     // Une mission avec un nom null est refusée et n'est pas enregistrée
     @Test
     void nomNull() {
-        assertThrows(IllegalArgumentException.class, () -> service.creerMission(missionValide(null)));
+        assertThrows(IllegalArgumentException.class, () -> creerAvecXWing(null));
         assertTrue(missionRepo.findAll().isEmpty());
     }
 
@@ -129,7 +127,7 @@ class MissionServiceTest {
     @Test
     void equipageNull() {
         MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
-                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 12, null)));
+                () -> service.creerMission("Mission", 1, 12, null));
         assertTrue(e.getMessage().contains("équipage"));
         assertTrue(missionRepo.findAll().isEmpty());
     }
@@ -138,7 +136,7 @@ class MissionServiceTest {
     @Test
     void equipageTropPetit() {
         MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
-                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 10, List.of(1, 5, 9, 13, 14, 18))));
+                () -> service.creerMission("Mission", 1, 10, List.of(1, 5, 9, 13, 14, 18)));
         assertTrue(e.getMessage().contains("7 personnage(s)"));
         assertTrue(missionRepo.findAll().isEmpty());
     }
@@ -147,7 +145,7 @@ class MissionServiceTest {
     @Test
     void equipageTropGrand() {
         MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
-                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 12, List.of(1, 5))));
+                () -> service.creerMission("Mission", 1, 12, List.of(1, 5)));
         assertTrue(e.getMessage().contains("1 personnage(s)"));
         assertTrue(missionRepo.findAll().isEmpty());
     }
@@ -156,7 +154,7 @@ class MissionServiceTest {
     @Test
     void personnageInconnu() {
         RessourceIntrouvableException e = assertThrows(RessourceIntrouvableException.class,
-                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 10, List.of(1, 5, 9, 13, 14, 18, 999))));
+                () -> service.creerMission("Mission", 1, 10, List.of(1, 5, 9, 13, 14, 18, 999)));
         assertTrue(e.getMessage().contains("Personnage introuvable : 999"));
         assertTrue(missionRepo.findAll().isEmpty());
     }
@@ -165,7 +163,7 @@ class MissionServiceTest {
     @Test
     void equipageSansPilote() {
         MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
-                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 12, List.of(5))));
+                () -> service.creerMission("Mission", 1, 12, List.of(5)));
         assertTrue(e.getMessage().contains("pilote"));
         assertTrue(missionRepo.findAll().isEmpty());
     }
@@ -173,9 +171,9 @@ class MissionServiceTest {
     // R4 : n'importe quel pilote du vaisseau convient, pas seulement Luke (Wedge pilote le X-wing)
     @Test
     void autrePiloteDuVaisseau() {
-        MissionDTO mission = service.creerMission(new CreerMissionDTO("Mission", 1, 12, List.of(18)));
+        Mission mission = service.creerMission("Mission", 1, 12, List.of(18));
 
-        assertEquals("Wedge Antilles", mission.equipage().get(0).nom());
+        assertEquals("Wedge Antilles", mission.getEquipage().get(0).nom());
         assertEquals(1, missionRepo.findAll().size());
     }
 
@@ -183,7 +181,7 @@ class MissionServiceTest {
     @Test
     void piloteDUnAutreVaisseau() {
         MissionRefuseeException e = assertThrows(MissionRefuseeException.class,
-                () -> service.creerMission(new CreerMissionDTO("Mission", 1, 12, List.of(13))));
+                () -> service.creerMission("Mission", 1, 12, List.of(13)));
         assertTrue(e.getMessage().contains("pilote"));
         assertTrue(missionRepo.findAll().isEmpty());
     }
@@ -198,7 +196,7 @@ class MissionServiceTest {
     void quatriemeMissionEnCours() {
         for (int i = 0; i < 3; i++) ajouterMission(StatutEnum.EN_COURS);
 
-        assertEquals(StatutEnum.EN_COURS, service.updateStatut(ajouterMission(StatutEnum.PLANIFIEE).getId()).statutEnum());
+        assertEquals(StatutEnum.EN_COURS, service.updateStatut(ajouterMission(StatutEnum.PLANIFIEE).getId()).getStatutEnum());
     }
 
     // Avec 4 missions en cours, une 5e est refusée et reste planifiée
@@ -208,7 +206,7 @@ class MissionServiceTest {
         Mission mission = ajouterMission(StatutEnum.PLANIFIEE);
 
         assertThrows(LimiteMissionsEnCoursException.class, () -> service.updateStatut(mission.getId()));
-        assertEquals(StatutEnum.PLANIFIEE, service.findById(mission.getId()).statutEnum());
+        assertEquals(StatutEnum.PLANIFIEE, service.findById(mission.getId()).getStatutEnum());
     }
 
     // Terminer une mission libère une place
@@ -219,7 +217,7 @@ class MissionServiceTest {
 
         service.updateStatut(enCours.getId());
 
-        assertEquals(StatutEnum.EN_COURS, service.updateStatut(ajouterMission(StatutEnum.PLANIFIEE).getId()).statutEnum());
+        assertEquals(StatutEnum.EN_COURS, service.updateStatut(ajouterMission(StatutEnum.PLANIFIEE).getId()).getStatutEnum());
     }
 
     // R5 : une mission terminée ne peut plus changer de statut
@@ -228,7 +226,7 @@ class MissionServiceTest {
         Mission terminee = ajouterMission(StatutEnum.TERMINEE);
 
         assertThrows(MissionDejaTermineeException.class, () -> service.updateStatut(terminee.getId()));
-        assertEquals(StatutEnum.TERMINEE, service.findById(terminee.getId()).statutEnum());
+        assertEquals(StatutEnum.TERMINEE, service.findById(terminee.getId()).getStatutEnum());
     }
 
     // Sans aucune mission créée, la liste est vide
@@ -240,8 +238,8 @@ class MissionServiceTest {
     // findAll retourne toutes les missions créées, dans l'ordre d'ajout
     @Test
     void findAllMissions() {
-        MissionDTO premiere = service.creerMission(missionValide("Première"));
-        MissionDTO seconde = service.creerMission(new CreerMissionDTO("Seconde", 2, 10, List.of(1, 5, 9, 13, 14, 18, 19)));
+        Mission premiere = creerAvecXWing("Première");
+        Mission seconde = service.creerMission("Seconde", 2, 10, List.of(1, 5, 9, 13, 14, 18, 19));
 
         assertEquals(List.of(premiere, seconde), service.findAll());
     }

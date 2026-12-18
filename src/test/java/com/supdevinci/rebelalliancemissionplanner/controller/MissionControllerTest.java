@@ -1,16 +1,15 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
-import com.supdevinci.rebelalliancemissionplanner.dto.CreerMissionDTO;
-import com.supdevinci.rebelalliancemissionplanner.dto.MissionDTO;
-import com.supdevinci.rebelalliancemissionplanner.dto.PersonnageDTO;
-import com.supdevinci.rebelalliancemissionplanner.dto.PlaneteDTO;
-import com.supdevinci.rebelalliancemissionplanner.dto.VaisseauDTO;
 import com.supdevinci.rebelalliancemissionplanner.exception.LimiteMissionsEnCoursException;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionRefuseeException;
 import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaUtiliseException;
+import com.supdevinci.rebelalliancemissionplanner.model.Mission;
+import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
+import com.supdevinci.rebelalliancemissionplanner.model.Planete;
 import com.supdevinci.rebelalliancemissionplanner.model.StatutEnum;
+import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +21,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 import java.util.UUID;
 
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -51,9 +52,9 @@ class MissionControllerTest {
     @MockitoBean
     private MissionService missionService;
 
-    private MissionDTO mission(StatutEnum statut) {
-        return new MissionDTO(ID, "Raid", new PlaneteDTO(1, "Tatooine"), new VaisseauDTO(12, "X-wing", 0),
-                List.of(new PersonnageDTO(1, "Luke Skywalker")), statut);
+    private Mission mission(StatutEnum statut) {
+        return new Mission(ID, "Raid", new Planete(1, "Tatooine"), new Vaisseau(12, "X-wing", 0, null),
+                List.of(new Personnage(1, "Luke Skywalker")), statut);
     }
 
     @Test
@@ -96,20 +97,20 @@ class MissionControllerTest {
 
     @Test
     void creation201() throws Exception {
-        when(missionService.creerMission(any())).thenReturn(mission(StatutEnum.PLANIFIEE));
+        when(missionService.creerMission(anyString(), anyInt(), anyInt(), anyList())).thenReturn(mission(StatutEnum.PLANIFIEE));
 
         mockMvc.perform(post("/api/missions").contentType(MediaType.APPLICATION_JSON).content(CREATION))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/api/missions/" + ID))
                 .andExpect(jsonPath("$.statutEnum").value("PLANIFIEE"));
 
-        // Le JSON a bien été transformé en DTO et transmis au service
-        verify(missionService).creerMission(new CreerMissionDTO("Raid", 1, 12, List.of(1)));
+        // Le JSON a bien été lu et transmis au service
+        verify(missionService).creerMission("Raid", 1, 12, List.of(1));
     }
 
     @Test
     void creationRefusee422() throws Exception {
-        when(missionService.creerMission(any())).thenThrow(new MissionRefuseeException("Pas de pilote"));
+        when(missionService.creerMission(anyString(), anyInt(), anyInt(), anyList())).thenThrow(new MissionRefuseeException("Pas de pilote"));
 
         mockMvc.perform(post("/api/missions").contentType(MediaType.APPLICATION_JSON).content(CREATION))
                 .andExpect(status().isUnprocessableContent())
@@ -119,7 +120,7 @@ class MissionControllerTest {
 
     @Test
     void vaisseauDejaUtilise409() throws Exception {
-        when(missionService.creerMission(any())).thenThrow(new VaisseauDejaUtiliseException("Déjà utilisé"));
+        when(missionService.creerMission(anyString(), anyInt(), anyInt(), anyList())).thenThrow(new VaisseauDejaUtiliseException("Déjà utilisé"));
 
         mockMvc.perform(post("/api/missions").contentType(MediaType.APPLICATION_JSON).content(CREATION))
                 .andExpect(status().isConflict())

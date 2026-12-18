@@ -1,12 +1,10 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
-import com.supdevinci.rebelalliancemissionplanner.dto.CreerMissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.exception.LimiteMissionsEnCoursException;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionRefuseeException;
 import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaUtiliseException;
-import com.supdevinci.rebelalliancemissionplanner.dto.MissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.model.*;
 import com.supdevinci.rebelalliancemissionplanner.repository.*;
 import org.springframework.stereotype.Service;
@@ -38,13 +36,11 @@ public class MissionService {
     }
 
     // Service pour créer des missions
-    public MissionDTO creerMission(CreerMissionDTO creerMissionDTO) {
+    public Mission creerMission(String nom, int idPlanete, int idVaisseau, List<Integer> equipageIds) {
 
-        int idPlanete = creerMissionDTO.planeteId();
         Planete planeteCible = planeteRepository.findById(idPlanete)
                 .orElseThrow(() -> new RessourceIntrouvableException("Mission refusée, la planète est introuvable : " + idPlanete));
 
-        int idVaisseau = creerMissionDTO.vaisseauId();
         Vaisseau vaisseau = vaisseauRepository.findById(idVaisseau)
                 .orElseThrow(() -> new RessourceIntrouvableException("Mission refusée, le vaisseau est introuvable : " + idVaisseau));
 
@@ -55,7 +51,6 @@ public class MissionService {
 
         // Pilote + passagers
         int tailleEquipe = vaisseau.capacitePassagers() + 1;
-        List<Integer> equipageIds = creerMissionDTO.equipageIds();
         if (equipageIds == null || equipageIds.size() != tailleEquipe) {
             throw new MissionRefuseeException("Mission refusée, l'équipage doit contenir " + tailleEquipe + " personnage(s).");
         }
@@ -73,23 +68,22 @@ public class MissionService {
             throw new MissionRefuseeException("Mission refusée, l'équipage doit compter au moins un pilote du vaisseau " + vaisseau.nom() + ".");
         }
 
-        Mission mission = new Mission(UUID.randomUUID(), creerMissionDTO.nom(), planeteCible, vaisseau, equipage, PLANIFIEE);
-        return MissionDTO.fromModel(missionRepository.addMission(mission));
+        Mission mission = new Mission(UUID.randomUUID(), nom, planeteCible, vaisseau, equipage, PLANIFIEE);
+        return missionRepository.addMission(mission);
     }
 
-    public List<MissionDTO> findAll() {
-        return missionRepository.findAll().stream().map(MissionDTO::fromModel).toList();
+    public List<Mission> findAll() {
+        return List.copyOf(missionRepository.findAll());
     }
 
     // Trouver une mission par id
-    public MissionDTO findById(UUID id) {
+    public Mission findById(UUID id) {
         return missionRepository.findById(id)
-                .map(MissionDTO::fromModel)
                 .orElseThrow(() -> new RessourceIntrouvableException("Mission introuvable : " + id));
     }
 
     // Logique métier pour mettre à jour la statut
-    public MissionDTO updateStatut(UUID id) {
+    public Mission updateStatut(UUID id) {
         Mission existante = missionRepository.findById(id)
                 .orElseThrow(() -> new RessourceIntrouvableException("Mission introuvable : " + id));
 
@@ -103,7 +97,7 @@ public class MissionService {
             case TERMINEE -> throw new MissionDejaTermineeException("La mission est déjà terminée.");
         }
 
-        return MissionDTO.fromModel(missionRepository.updateMission(existante));
+        return missionRepository.updateMission(existante);
     }
 
     private void verifierLimiteMissionsEnCours() {

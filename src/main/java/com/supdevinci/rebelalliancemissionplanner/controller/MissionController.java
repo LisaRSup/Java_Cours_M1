@@ -3,6 +3,7 @@ package com.supdevinci.rebelalliancemissionplanner.controller;
 import com.supdevinci.rebelalliancemissionplanner.dto.CreerMissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.dto.MissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionRefuseeException;
+import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -28,15 +29,16 @@ public class MissionController {
 
     @GetMapping
     public List<MissionDTO> getMissions() {
-        List<MissionDTO> missions = missionService.findAll();
+        List<MissionDTO> missions = missionService.findAll().stream().map(MissionDTO::fromModel).toList();
         LOG.info("{} missions trouvées", missions.size());
         return missions;
     }
 
     @GetMapping("/{id}")
     public MissionDTO getMissionById(@PathVariable UUID id) {
-        LOG.info("la mission avec l'id {} a été trouvé", missionService.findById(id));
-        return missionService.findById(id);
+        MissionDTO mission = MissionDTO.fromModel(missionService.findById(id));
+        LOG.info("La mission {} a été trouvée", id);
+        return mission;
     }
 
     @PostMapping
@@ -45,14 +47,16 @@ public class MissionController {
             throw new MissionRefuseeException("Le nom de la mission est obligatoire");
         }
 
-        MissionDTO mission = missionService.creerMission(dto);
+        Mission missionCreee = missionService.creerMission(
+                dto.nom(), dto.planeteId(), dto.vaisseauId(), dto.equipageIds());
+        MissionDTO mission = MissionDTO.fromModel(missionCreee);
         LOG.info("La mission {} a été créé", mission.nom());
         return ResponseEntity.created(URI.create("/api/missions/" + mission.id())).body(mission);
     }
 
     @PatchMapping("/{id}")
     public MissionDTO updateStatut(@PathVariable UUID id) {
-        MissionDTO mission = missionService.updateStatut(id);
+        MissionDTO mission = MissionDTO.fromModel(missionService.updateStatut(id));
         LOG.info("La mission {} est passée au statut {}", id, mission.statutEnum());
         return mission;
     }
