@@ -2,6 +2,7 @@ package com.supdevinci.rebelalliancemissionplanner.repository;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
+import com.supdevinci.rebelalliancemissionplanner.model.StatutEnum;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 
 import java.util.ArrayList;
@@ -49,7 +50,7 @@ public class MissionRepositoryInMemory implements MissionRepository {
     @Override
     public boolean vaisseauDejaUtilise(Vaisseau vaisseau) {
         return missions.stream().anyMatch(m ->
-                m.getVaisseau().id() == vaisseau.id()
+                m.getVaisseau().id() == vaisseau.id() && m.getStatutEnum() != StatutEnum.TERMINEE
         );
     }
 }

@@ -45,7 +45,7 @@ public class MissionController {
         return ResponseEntity.created(URI.create("/api/missions/" + mission.id())).body(mission);
     }
 
-    @PutMapping("/{id}")
+    @PatchMapping("/{id}")
     public MissionDTO updateStatut(@PathVariable UUID id) {
         MissionDTO mission = missionService.updateStatut(id);
         LOG.info("La mission {} est passée au statut {}", id, mission.statutEnum());
