@@ -1,6 +1,7 @@
 package com.supdevinci.rebelalliancemissionplanner.repository;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
+import com.supdevinci.rebelalliancemissionplanner.exception.StockageException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.StatutEnum;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
@@ -25,13 +26,6 @@ public class MissionRepositoryFichier implements MissionRepository {
 
     // Enveloppe du fichier JSON : { "missions": [ ... ] }
     record Missions(List<Mission> missions) {}
-
-    // Exception levée quand le fichier ne peut pas être lu ou écrit
-    public static class StockageException extends RuntimeException {
-        public StockageException(String message, Throwable cause) {
-            super(message, cause);
-        }
-    }
 
     // Attribut du chemin du fichier (valeur de stockage.chemin : data/missions.json)
     private final Path chemin;
@@ -117,7 +111,8 @@ public class MissionRepositoryFichier implements MissionRepository {
 
     // Écrit (écrase) le fichier avec la liste complète des missions
     private void ecrire(List<Mission> missions) {
-        creerFichier();
+        // creerDossier et non creerFichier : creerFichier appelle ecrire (boucle infinie)
+        creerDossier();
         try {
             mapper.writerWithDefaultPrettyPrinter().writeValue(chemin, new Missions(missions));
         } catch (JacksonException e) {
