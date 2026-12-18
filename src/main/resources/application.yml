@@ -1,6 +1,10 @@
 spring:
   application:
     name: rebel-alliance-mission-planner-starter
+  http:
+    clients:
+      connect-timeout: 5s
+      read-timeout: 10s
 
 server:
   port: 8083
@@ -12,5 +16,9 @@ springdoc:
     path: /swagger-ui.html
 
 stockage:
-  type: fichier
+  type: fichier          # memoire | fichier
   chemin: data/missions.json
+
+catalogue:
+  source: api            # api (SWAPI) | local (en dur)
+  url: https://swapi.dev/api

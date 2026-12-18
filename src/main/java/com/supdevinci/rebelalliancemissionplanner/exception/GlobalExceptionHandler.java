@@ -46,6 +46,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage());
     }
 
+    // SWAPI ne répond pas ou répond mal -> 503. La cause va dans les logs
+    @ExceptionHandler(CatalogueIndisponibleException.class)
+    public ProblemDetail handleCatalogueIndisponible(CatalogueIndisponibleException ex) {
+        LOG.error("Catalogue indisponible", ex);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+    }
+
     // Erreur imprévue -> 500. Le détail va dans les logs, le client ne voit ni trace ni nom de classe
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleErreurImprevue(Exception ex) {
