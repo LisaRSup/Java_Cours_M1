@@ -1,5 +1,10 @@
 ### Questions de conception
 
+# Note de développement
+
+- Dans les services, pour compléter les développements des autres étapes, nous avons utilisé directement les DTO, mais c'est une mauvaise pratique car nous aurions dû passer par les modèles de données directs et les DTO convertis au niveau des contrôleurs.
+- 
+
 ## TP 1
 
 Répondez dans un fichier `NOTES.md` à la racine du dépôt (3 à 6 lignes par question).
@@ -41,3 +46,27 @@ Répondez dans un fichier `NOTES.md` à la racine du dépôt (3 à 6 lignes par 
 
 2. Pourquoi une action « terminer » ?
 - Le serveur garde le contrôle du cycle PLANIFIEE → EN_COURS → TERMINEE. Le client ne peut pas sauter une étape ni rouvrir une mission.
+
+# TP 3
+
+1. Où avez-vous placé la conversion des données SWAPI vers votre modèle ?
+
+- La conversion des données SWAPI est réalisée dans VaisseauRepositoryClient (méthode `convertir`), des modèles de SWAPI vers Vaisseau.
+
+2. Avez-vous des objets distincts pour la réponse SWAPI et pour votre modèle ?
+
+- Nous avons le modèle Vaisseau.
+- Le DTO StarshipDTO, qui est converti en Vaisseau.
+- Le DTO PageStarshipsDTO, qui représente la page de résultats renvoyée par SWAPI (liste de StarshipDTO).
+
+3. Qu'est-ce qui changerait si demain les vaisseaux venaient d'un fichier local ?
+
+- Si les vaisseaux venaient d'un fichier local, il faudrait créer une nouvelle implémentation de VaisseauRepository (ex : VaisseauRepositoryFichier, qui lit un JSON avec Jackson comme MissionRepositoryFichier).
+
+- Il faudrait le préciser dans application.yml afin de l'utiliser dans le repository, grâce à la sélection du bean avec @ConditionalOnProperty, avec une nouvelle valeur (la valeur `local` est déjà utilisée par VaisseauRepositoryInMemory) :
+
+```java
+@ConditionalOnProperty(name = "catalogue.source", havingValue = "fichier")
+```
+
+- Le service et le controller ne changeraient pas, car ils dépendent uniquement de l'interface VaisseauRepository.
