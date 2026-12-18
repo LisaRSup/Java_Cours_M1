@@ -39,9 +39,6 @@ public class MissionService {
 
     // Service pour créer des missions
     public MissionDTO creerMission(CreerMissionDTO creerMissionDTO) {
-        if (creerMissionDTO.nom() == null || creerMissionDTO.nom().isBlank()) {
-            throw new MissionRefuseeException("Le nom de la mission est obligatoire");
-        }
 
         int idPlanete = creerMissionDTO.planeteId();
         Planete planeteCible = planeteRepository.findById(idPlanete)
