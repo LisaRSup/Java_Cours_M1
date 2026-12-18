@@ -1,0 +1,21 @@
+{
+  "missions" : [ {
+    "id" : "f1ce29f3-905f-400b-b48b-4db4568d3956",
+    "nom" : "Sauvé Tatooine",
+    "planeteCible" : {
+      "id" : 1,
+      "nom" : "Tatooine"
+    },
+    "vaisseau" : {
+      "id" : 12,
+      "nom" : "X-wing",
+      "capacitePassagers" : 0,
+      "piloteIds" : [ 1, 9, 18, 19 ]
+    },
+    "equipage" : [ {
+      "id" : 1,
+      "nom" : "Luke Skywalker"
+    } ],
+    "statutEnum" : "PLANIFIEE"
+  } ]
+}

@@ -10,11 +10,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 // Mission(UUID id, String nom, Planete planeteCible, Vaisseau vaisseau, List<Personnage> equipage)
 // Les planètes, vaisseaux et personnages sont ceux des repositories SWAPI.
 @Repository
+@ConditionalOnProperty(name = "stockage.type", havingValue = "mémoire")
 public class MissionRepositoryInMemory implements MissionRepository {
 
     private final List<Mission> missions = new ArrayList<>();
