@@ -1,8 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
-import com.supdevinci.rebelalliancemissionplanner.model.Mission;
-import com.supdevinci.rebelalliancemissionplanner.model.Planete;
-import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
+import com.supdevinci.rebelalliancemissionplanner.dto.PlaneteDTO;
 import com.supdevinci.rebelalliancemissionplanner.service.PlaneteService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -10,7 +8,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/planetes")
@@ -23,12 +20,12 @@ public class PlaneteController {
     }
 
     @GetMapping
-    public List<Planete> getPlanete() {
-        return planeteService.findAll();
+    public List<PlaneteDTO> getPlanete() {
+        return planeteService.findAll().stream().map(PlaneteDTO::fromModel).toList();
     }
 
     @GetMapping("/{id}")
-    public Planete getPlaneteById(@PathVariable int id) {
-        return planeteService.findById(id);
+    public PlaneteDTO getPlaneteById(@PathVariable int id) {
+        return PlaneteDTO.fromModel(planeteService.findById(id));
     }
 }

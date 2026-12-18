@@ -1,11 +1,7 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
-import com.supdevinci.rebelalliancemissionplanner.dto.MissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.dto.PersonnageDTO;
-import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
-import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.service.PersonnageService;
-import com.supdevinci.rebelalliancemissionplanner.service.VaisseauService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,15 +24,15 @@ public class PersonnageController {
 
     @GetMapping
     public List<PersonnageDTO> getPersonnages() {
-        List<PersonnageDTO> personnages = personnageService.findAll();
+        List<PersonnageDTO> personnages = personnageService.findAll().stream().map(PersonnageDTO::fromModel).toList();
         LOG.info("{} : Personnages Trouvés", personnages.size());
-        return personnageService.findAll();
+        return personnages;
     }
 
     @GetMapping("/{id}")
     public PersonnageDTO getPersonnageById(@PathVariable int id) {
-        PersonnageDTO personnage = personnageService.findById(id);
+        PersonnageDTO personnage = PersonnageDTO.fromModel(personnageService.findById(id));
         LOG.info("Le personnage {} a été trouvé", personnage.nom());
-        return personnageService.findById(id);
+        return personnage;
     }
 }

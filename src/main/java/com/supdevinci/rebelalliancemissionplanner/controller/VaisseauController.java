@@ -1,8 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
-import com.supdevinci.rebelalliancemissionplanner.model.Planete;
-import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
-import com.supdevinci.rebelalliancemissionplanner.service.PlaneteService;
+import com.supdevinci.rebelalliancemissionplanner.dto.VaisseauDTO;
 import com.supdevinci.rebelalliancemissionplanner.service.VaisseauService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,12 +20,12 @@ public class VaisseauController {
     }
 
     @GetMapping
-    public List<Vaisseau> getVaisseau() {
-        return vaisseauService.findAll();
+    public List<VaisseauDTO> getVaisseau() {
+        return vaisseauService.findAll().stream().map(VaisseauDTO::fromModel).toList();
     }
 
     @GetMapping("/{id}")
-    public Vaisseau getVaisseauById(@PathVariable int id) {
-        return vaisseauService.findById(id);
+    public VaisseauDTO getVaisseauById(@PathVariable int id) {
+        return VaisseauDTO.fromModel(vaisseauService.findById(id));
     }
 }

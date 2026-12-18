@@ -1,7 +1,7 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
-import com.supdevinci.rebelalliancemissionplanner.dto.PersonnageDTO;
 import com.supdevinci.rebelalliancemissionplanner.exception.RessourceIntrouvableException;
+import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 import com.supdevinci.rebelalliancemissionplanner.service.PersonnageService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +27,7 @@ class PersonnageControllerTest {
 
     @Test
     void liste() throws Exception {
-        when(personnageService.findAll()).thenReturn(List.of(new PersonnageDTO(1, "Luke Skywalker")));
+        when(personnageService.findAll()).thenReturn(List.of(new Personnage(1, "Luke Skywalker")));
 
         mockMvc.perform(get("/api/personnages"))
                 .andExpect(status().isOk())
@@ -37,7 +37,7 @@ class PersonnageControllerTest {
 
     @Test
     void parId() throws Exception {
-        when(personnageService.findById(1)).thenReturn(new PersonnageDTO(1, "Luke Skywalker"));
+        when(personnageService.findById(1)).thenReturn(new Personnage(1, "Luke Skywalker"));
 
         mockMvc.perform(get("/api/personnages/1"))
                 .andExpect(status().isOk())
